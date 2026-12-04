@@ -1,63 +1,65 @@
 # AMAN · Last Access
 
-A first-person cybersecurity investigation game that runs in the browser.
+Un jeu d'enquête en cybersécurité à la première personne, jouable dans le navigateur.
 
-An abandoned research office. The lead security engineer, Y. Mansour, is missing, records have been altered, and you have temporary access. Search the room, read what was left behind and work through the evidence at the terminal.
+Un bureau de recherche abandonné. L'ingénierie sécurité a perdu son responsable : Y. Mansour est introuvable, des enregistrements ont été modifiés et vous disposez d'un accès temporaire. Fouillez la pièce, lisez ce qui a été laissé derrière et examinez les preuves au terminal.
 
-> *"Someone entered the system using credentials that should never have existed. The evidence is still here. Find it before the last access disappears."*
+> *« Quelqu'un est entré dans le système avec des identifiants qui n'auraient jamais dû exister. Les preuves sont toujours là. Trouvez-les avant que le dernier accès ne disparaisse. »*
 
-## Features
+Le jeu lui-même est en anglais.
 
-- **3D exploration** of Lab 214, with documents, locks, drawers and hidden objects
-- **In-game terminal** with a simulated, read-only file system and fill-in-the-blank tasks
-- **Four missions** covering real investigation techniques
-- **A second era, 2006**, with an archive hall, technology display holders and a quiz-locked vault door
-- **Disc archive** hidden in the evidence boxes
-- **Notebook, inventory and step-by-step hints**
-- **Automatic saving** in your browser
+## Fonctionnalités
+
+- **Exploration en 3D** du Lab 214 : documents, serrures, tiroirs et objets cachés
+- **Terminal intégré** avec un système de fichiers simulé en lecture seule et des commandes à compléter
+- **Quatre missions** fondées sur de vraies techniques d'investigation
+- **Une deuxième époque, 2006**, avec une salle d'archives, des vitrines technologiques et une porte blindée verrouillée par un quiz
+- **Disques d'archives** cachés dans les boîtes à preuves
+- **Carnet, inventaire et indices progressifs**
+- **Sauvegarde automatique** dans votre navigateur
 
 ## Missions
 
-| # | Mission | You practise |
+| N° | Mission | Ce que vous pratiquez |
 |---|---|---|
-| 1 | Digital Forensics | Filtering logs, recovering files, verifying SHA-256 hashes |
-| 2 | Cryptography | Base64, Caesar cipher, passphrases |
-| 3 | Network Analysis | Reading captures, spotting data exfiltration |
-| 4 | The Lost Year | Fixing monitoring scripts, then investigating the 2006 archive |
+| 1 | Investigation numérique | Filtrer des journaux, récupérer des fichiers, vérifier des empreintes SHA-256 |
+| 2 | Cryptographie | Base64, chiffre de César, phrases secrètes |
+| 3 | Analyse réseau | Lire des captures, repérer une exfiltration de données |
+| 4 | L'année perdue | Réparer des scripts de surveillance, puis enquêter dans les archives de 2006 |
 
-## How to play
+## Comment jouer
 
-1. Download `AMAN_Last_Access_v23.html`.
-2. Open it in a desktop browser such as Chrome or Firefox.
-3. Click **Begin**.
+1. Téléchargez `AMAN_Last_Access_v23.html`.
+2. Ouvrez-le dans un navigateur sur ordinateur, comme Chrome ou Firefox.
+3. Cliquez sur **Begin**.
 
-There is nothing to install or build. You need an internet connection, because the game loads [Three.js](https://threejs.org/) r128 from cdnjs and its font from Google Fonts.
+Il n'y a rien à installer ni à compiler. Une connexion Internet est nécessaire, car le jeu charge [Three.js](https://threejs.org/) r128 depuis cdnjs et sa police depuis Google Fonts.
 
-## Controls
+## Commandes
 
-| Action | Input |
+| Action | Touche |
 |---|---|
-| Look around | Mouse |
-| Walk | `W` `A` `S` `D` (`Z` `Q` `S` `D` on AZERTY) |
-| Walk forward and back / turn | `↑` `↓` / `←` `→` |
-| Inspect or use | Click or `E` |
-| Select an inventory item | `1` to `5` |
-| Free the mouse or close a screen | `Esc` |
+| Regarder autour | Souris |
+| Se déplacer | `Z` `Q` `S` `D` (`W` `A` `S` `D` en QWERTY) |
+| Avancer et reculer / tourner | `↑` `↓` / `←` `→` |
+| Examiner ou utiliser | Clic ou `E` |
+| Choisir un objet de l'inventaire | `1` à `5` |
+| Libérer la souris ou fermer un écran | `Échap` |
 
-The buttons at the top right open the notebook, give a hint, toggle fullscreen and sound, and pause the game.
+Les boutons en haut à droite ouvrent le carnet, donnent un indice, activent le plein écran et le son, et mettent le jeu en pause.
 
-**Stuck?** Press **?** again for a closer hint.
+**Bloqué ?** Appuyez de nouveau sur **?** pour obtenir un indice plus précis.
 
-## Built with
+## Technologies
 
-- HTML, CSS and JavaScript in a single file
-- Three.js for the 3D scene
-- Canvas-drawn textures and synthesised sound
+- HTML, CSS et JavaScript dans un seul fichier
+- Three.js pour la scène 3D
+- Textures dessinées sur canvas et sons de synthèse
 
-## Safety note
+## Sécurité
 
-The terminal is a simulation. It only accepts a fixed set of commands, never runs real code and never touches your computer or network. All people, accounts, addresses and incidents are fictional.
+Le terminal est une simulation. Il n'accepte qu'un ensemble fixe de commandes, n'exécute jamais de code réel et ne touche ni à votre ordinateur ni à votre réseau. Les personnes, comptes, adresses et incidents sont fictifs.
 
-## Status
+## État du projet
 
-In development. Game logic has been checked in a headless browser with a stand-in for the 3D engine. The 3D scene of the latest version still needs a visual playtest.
+En cours de développement. La logique du jeu a été vérifiée dans un navigateur sans affichage, avec un substitut du moteur 3D. La scène 3D de la dernière version doit encore être testée visuellement.
