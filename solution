@@ -1,0 +1,117 @@
+# AMAN · Last Access : solution complète
+
+**Attention, spoilers :** ce fichier contient tous les mots de passe, codes et commandes. Ne le mettez pas dans un dépôt public si d'autres personnes doivent jouer.
+
+Pour la version 23. Le « nord » est le bureau principal, face à vous au départ. Tapez les commandes exactement comme écrites, puis appuyez sur Entrée. Les commandes et le texte du jeu sont en anglais.
+
+## Début : se connecter
+
+1. Cliquez sur le **porte-bloc** sur le bureau (rapport d'incident).
+2. Lisez le **post-it** sur l'écran et la **photographie** sur le mur ouest.
+3. Cliquez sur l'écran et entrez le mot de passe : `miso214`
+
+## Mission 1 : Investigation numérique
+
+Dans le terminal :
+
+```bash
+grep "FAILED" /var/log/auth.log
+tail -n 8 /var/log/auth.log
+grep "svc_bakup" /var/log/auth.log
+```
+
+Ensuite, dans la pièce :
+
+4. Prenez la **carte d'accès** au crochet près de la porte (ouest).
+5. Sélectionnez la carte et cliquez sur l'**armoire de rangement** (est) pour obtenir la clé USB.
+6. Sélectionnez la clé USB et cliquez sur l'**écran**.
+
+```bash
+find /home/aman -name "*.del"
+```
+
+7. Ouvrez le **classeur à tiroirs** (sud). Code : `0247`. Prenez le formulaire de conservation des preuves.
+8. De retour au terminal, comparez les copies avec le formulaire. La copie **b** correspond.
+
+```bash
+sha256sum /home/aman/recovered/case07_a.del
+sha256sum /home/aman/recovered/case07_b.del
+sha256sum /home/aman/recovered/case07_c.del
+restore /home/aman/recovered/case07_b.del
+```
+
+## Mission 2 : Cryptographie
+
+```bash
+echo QU1BTl9TRUNSRVQ= | base64 -d
+caesar -d 3 /encrypted/message.enc
+```
+
+9. Ouvrez le **tiroir** du petit meuble à côté de la chaise et lisez la page du journal intime.
+
+```bash
+unseal /encrypted/recovery.key AMAN_SECRET
+```
+
+## Mission 3 : Analyse réseau
+
+```bash
+grep "203.0.113.66" /network/capture.csv
+grep "4444" /network/capture.csv
+grep "02:5" /var/log/auth.log
+grep "10.20.0.31" /network/capture.csv
+```
+
+## Mission 4 : L'année perdue
+
+### Réparer les scripts (2014)
+
+```bash
+edit /scripts/monitor.py 2 "THRESHOLD = 5"
+test monitor.py
+edit /scripts/audit.py 6 "    return [a for a in accounts if a not in ROSTER]"
+test audit.py
+cat /system/security.yml
+```
+
+Les quatre espaces avant `return` sont nécessaires.
+
+### Les archives (2006)
+
+10. Quittez le terminal et cliquez sur la porte ouverte **LAB 214** (ouest).
+11. Cliquez sur l'ordinateur de 2006 :
+
+```bash
+grep -i "safe" /archive06/records.txt
+caesar -d 4 /archive06/note.enc
+grep "OPEN" /archive06/auth06.log
+base64 -d /archive06/backup/auth.tail.b64
+```
+
+12. Cliquez sur l'**horloge murale** (sud) et réglez `2140` pour obtenir la clé du coffre.
+13. Sélectionnez la clé et cliquez sur la **vitrine coffre** (« Safe case », est) pour prendre le dossier scellé.
+14. Cliquez sur la **porte blindée** (ouest) et répondez :
+
+| Question | Réponse à choisir |
+|---|---|
+| Deux cœurs de calcul dans une seule puce | Core Duo processor |
+| Le format rival du HD DVD | Blu-ray |
+| Pays du premier lecteur HD DVD | Japan |
+| Ce que montre une empreinte SHA-256 identique | The content is unchanged |
+| Ce que prouve une connexion dans un journal | Which account acted, not whose hands |
+
+15. Cliquez sur le **passage lumineux** pour revenir en 2014.
+
+## Final
+
+Cliquez sur l'ordinateur de 2014 et tapez :
+
+```bash
+unmask d.karam
+```
+
+L'affaire est close.
+
+## Facultatif : les disques d'archives
+
+Cliquez sur une **boîte à preuves** (sud, 2014), prenez la pochette de disques, sélectionnez-la et cliquez sur la **tour de l'ordinateur** sous le bureau. Ce n'est pas nécessaire pour terminer.
