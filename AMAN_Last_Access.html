@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AMAN · Last Access</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060607;--ink:#e2dccb;--dim:#9a9484;--brass:#a8905a;--card:#121214;--term:#7fd99a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IM Fell English',Georgia,serif;overflow:hidden;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.7))}
+button{font:inherit;color:var(--ink);background:rgba(18,18,20,.75);border:1px solid var(--brass);padding:.35em .9em;cursor:pointer}
+button:hover,button:focus-visible{background:var(--brass);color:#121008;outline:none}
+#obj{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 12px);max-width:48vw;color:var(--dim);font-size:15px;z-index:3;text-shadow:0 1px 3px #000}
+#top{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:6px;z-index:3}
+#top button{width:36px;height:36px;padding:0;border-radius:50%}
+#xh{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(226,220,203,.8);box-shadow:0 0 4px #000;pointer-events:none;z-index:3;display:none}
+#xh.on{display:block}#xh.hot{width:12px;height:12px;margin:-6px 0 0 -6px;background:transparent;border:2px solid var(--brass)}
+#prompt{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);text-align:center;text-shadow:0 1px 4px #000;pointer-events:none;z-index:3;min-height:1.5em}
+#inv{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;gap:6px;z-index:3}
+#inv button{width:54px;height:54px;font-size:26px;padding:0;background:rgba(14,14,16,.85);border-color:#55503f}
+#inv button.sel{border-color:var(--brass);box-shadow:0 0 12px #a8905a99;background:#2a261a}
+#toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);background:rgba(8,8,9,.93);border:1px solid var(--brass);padding:.6em 1.1em;width:max-content;max-width:82vw;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+#m{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.74);z-index:7;padding:14px}
+#m.on{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.card{position:relative;background:var(--card);border:1px solid var(--brass);padding:22px 26px;max-width:540px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 0 50px #000;user-select:text}
+.card h3{margin:0 28px .5em 0;font-weight:400;font-size:24px;color:var(--brass)}
+.card h4{margin:1em 0 .2em;font-weight:400;font-size:18px;color:var(--brass)}
+.card ul{margin:.2em 0;padding-left:1.2em}
+.x{position:absolute;right:8px;top:8px;border:0;background:none;font-size:18px}
+.paper{background:#d9d2bd;color:#1d1a14;padding:14px 16px;margin:8px 0;font:14px/1.55 'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.hand{font:18px/1.5 'Segoe Script','Bradley Hand','Comic Sans MS',cursive;background:#d8c77a}
+.none{color:#6d695e;font-style:italic}
+.wheels{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.w{display:flex;flex-direction:column;align-items:center;gap:4px}
+.w b{display:block;width:46px;height:62px;line-height:62px;text-align:center;font:700 34px/62px 'Courier New',monospace;background:linear-gradient(#222,#5d584a 50%,#222);border:1px solid var(--brass)}
+.w button{width:46px;padding:0}
+#pc{position:fixed;inset:0;display:none;z-index:6;background:rgba(0,0,0,.86);align-items:center;justify-content:center;padding:10px}
+#pc.on{display:flex;animation:fade .35s}
+#crt{width:min(900px,100%);height:min(640px,100%);display:flex;flex-direction:column;background:#04100a;border:10px solid #2a2a28;border-radius:10px;box-shadow:0 0 60px #000,inset 0 0 60px #000;font:14px/1.45 'Courier New',monospace;color:var(--term)}
+#crt button,#crt input{font:inherit;color:var(--term);background:#071a10;border:1px solid #2c6b42}
+#crt button:hover{background:#12402a;color:#c9ffd9}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid #1d4a2e;font-size:12px}
+#task{padding:6px 10px;border-bottom:1px solid #1d4a2e;color:#e0b45c;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#task input{width:11em;max-width:45vw;padding:1px 4px;color:#ffd98a}
+#task small{width:100%;color:#a08a55}
+#out{flex:1;overflow:auto;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+#out .in{color:#d8f5df}#out .err{color:#e98a6f}#out .ok{color:#e0b45c}
+#line{display:flex;gap:8px;padding:8px 10px;border-top:1px solid #1d4a2e}
+#line input{flex:1;min-width:0;border:0!important;background:transparent!important;outline:none;font-size:16px!important}
+@media(max-width:600px){#obj{max-width:calc(100vw - 190px);font-size:13px}#top button{width:32px;height:32px}#crt{border-width:4px;font-size:12px}.card{padding:18px 16px}}
+#tv{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#2a2418,#000 70%);color:var(--ink);pointer-events:all}#tv.on{display:flex}#tv .yr{font:700 clamp(64px,22vw,170px)/1 'IM Fell English',Georgia,serif;letter-spacing:.08em;animation:gl .35s steps(3) infinite}#tv small{margin-top:12px;color:var(--dim);font-size:18px}@keyframes gl{0%{opacity:1;transform:none}40%{opacity:.45;transform:translateX(8px) skewX(10deg)}70%{opacity:.9;transform:translateX(-6px)}}#os{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.85);padding:10px}#os.on{display:flex}#scr6{position:relative;width:min(96vw,calc((100vh - 24px)*1.333),1000px);aspect-ratio:4/3;background:#2a5aa8 repeating-linear-gradient(45deg,#2a5aa8 0 6px,#2656a2 6px 12px);border:10px solid #2a2820;border-radius:18px;overflow:hidden;box-shadow:0 0 60px #000;font:13px Tahoma,Verdana,sans-serif;color:#000;user-select:text}#ic6{position:absolute;left:8px;top:8px;bottom:38px;display:flex;flex-direction:column;flex-wrap:wrap;gap:6px;align-content:flex-start}.ic{width:92px;text-align:center;color:#fff;font-weight:bold;font-size:12px;padding:4px;cursor:pointer;text-shadow:1px 1px #000;line-height:1.2}.ic i{display:block;font-style:normal;font-size:clamp(30px,5vw,48px);filter:drop-shadow(2px 2px 0 #000)}.ic.sel span{background:#000080;outline:1px dotted #ff0}.w6{position:absolute;background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;display:flex;flex-direction:column;max-width:98%;max-height:calc(100% - 34px);box-shadow:2px 2px 0 #0008}.w6.min{display:none}.w6.max{left:0!important;top:0!important;width:100%!important;height:calc(100% - 30px)!important;max-width:none;max-height:none}.tb6{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:3px;display:flex;gap:2px;align-items:center;cursor:move;touch-action:none}.w6:not(.act) .tb6{background:#808080}.tb6 span{flex:1;overflow:hidden;white-space:nowrap}.tb6 b{background:#c0c0c0;color:#000;width:16px;height:14px;text-align:center;line-height:13px;border:1px solid;border-color:#fff #000 #000 #fff;cursor:pointer;font-size:11px}.bd6{flex:1;overflow:auto;padding:8px;background:#fff;border:2px inset #888;margin:3px}.bd6 pre{font:13px 'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#000;color:#4f4;padding:8px;margin:4px 0}#bar6{position:absolute;left:0;right:0;bottom:0;height:30px;background:#c0c0c0;border-top:2px solid #fff;display:flex;gap:4px;align-items:center;padding:2px;z-index:50}#tk6{flex:1;display:flex;gap:3px;overflow:hidden}#tray6{border:2px inset #888;padding:2px 6px;white-space:nowrap}#sm6{position:absolute;left:2px;bottom:32px;background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;display:none;z-index:60;min-width:200px}#sm6 div{padding:6px 12px;cursor:pointer}#sm6 div:hover{background:#000080;color:#fff}#scr6 button{background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:2px 10px;font:inherit}#scr6 button.sel{border-color:#404040 #fff #fff #404040}.otb{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:4px 8px}#osn{display:flex;flex-wrap:wrap;gap:4px;padding:6px}.ow button{background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:3px 10px;font:inherit}.ow button.sel{border-color:#404040 #fff #fff #404040}#osb{background:#fff;margin:0 6px 6px;border:2px inset #888;padding:8px;overflow:auto;min-height:240px}#osb pre{font:13px 'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#000;color:#4f4;padding:8px}.osr{display:flex;gap:8px;flex-wrap:wrap}.osl{min-width:140px}.osp{flex:1;min-width:200px}.ln{padding:2px 4px;cursor:pointer}.ln:hover,.ln.on{background:#000080;color:#fff}
+/* ---- retro AMAN workstation ---- */
+#os{z-index:8;flex-direction:column}#osw{display:flex;flex-direction:column;align-items:center;gap:8px}
+#ostop{align-self:stretch;display:flex;justify-content:flex-end}#ostop button{font:13px Tahoma,Verdana,sans-serif;background:#14100c;color:#e6d9ba;border:1px solid #b99650;padding:5px 12px;cursor:pointer}
+#mon6{background:linear-gradient(#d8d0b8,#b9b196);border-radius:18px 18px 10px 10px;padding:20px 20px 30px;box-shadow:0 20px 40px #000,inset 0 2px #fff8;position:relative}
+#mon6:after{content:'AMAN-VIEW 17';position:absolute;bottom:9px;left:24px;font:9px monospace;color:#6d664f}
+#led6{position:absolute;right:24px;bottom:9px;width:8px;height:8px;border-radius:50%;background:#3f3;box-shadow:0 0 6px #3f3}
+#scr6{width:min(92vw,calc((100vh - 130px)*1.333),960px);border:6px solid #2a2820;border-radius:22px/18px}
+.crt6{position:absolute;inset:0;pointer-events:none;z-index:200;background:repeating-linear-gradient(#0000 0 3px,#0001 3px 4px),radial-gradient(ellipse at center,#0000 65%,#0008)}
+#boot6{position:absolute;inset:0;z-index:150;background:#000;color:#4f4;font:13px/1.35 'Courier New',monospace;white-space:pre-wrap;padding:14px;display:none;cursor:pointer}#boot6.on{display:block}
+#scr6.fl{animation:fl6 .6s}@keyframes fl6{0%{filter:brightness(3) blur(2px);transform:scaleY(.02)}40%{filter:brightness(2);transform:scaleY(1)}100%{filter:none}}
+#logon6{position:absolute;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:#008080}#logon6.on{display:flex}
+#logon6 .w6{position:static;width:min(380px,90%)}#logon6 .bd6{background:#c0c0c0;border:0;line-height:1.5}#logon6 input{font:13px Tahoma;width:100%;padding:3px;border:2px inset #888;margin:4px 0}
+#logon6 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ic{width:100px}.ic i{font-size:clamp(34px,5.2vw,52px);line-height:1.15}.ic.lk{opacity:.5}.ic.hp i{animation:hp6 1.4s infinite}@keyframes hp6{50%{transform:scale(1.12);filter:drop-shadow(0 0 8px #ff0)}}
+.bd6 .pane{background:#fff;border:2px inset #888;padding:5px;margin:4px 0}.bd6 .hot{color:#a00;font-weight:bold}
+/* the terminal is a window on the desktop, not a separate screen */
+#pc{z-index:9;background:rgba(0,0,0,.35)}
+#crt{width:min(860px,94vw);height:min(600px,86vh);background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;border-radius:0;box-shadow:4px 4px 0 #0008;padding:0;font:14px/1.45 'Courier New',monospace}
+#bar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font:bold 13px Tahoma,Verdana,sans-serif;border:0;padding:3px 3px 3px 6px}
+#crt #bar button{font:bold 11px Tahoma;color:#000;background:#c0c0c0;border:1px solid;border-color:#fff #000 #000 #fff;padding:0 6px;height:18px}
+#crt #bar button:hover{background:#c0c0c0;color:#000}
+#task,#out,#line{background:#000;margin:0 3px}#task{margin-top:3px;border:2px inset #888;border-bottom:0}#out{border-left:2px inset #888;border-right:2px inset #888}#line{margin-bottom:3px;border:2px inset #888;border-top:1px solid #1d4a2e}
+#m{z-index:12}#toast{z-index:14}
+@media(max-height:500px){#scr6{width:94vw;aspect-ratio:auto;height:calc(100vh - 70px)}#mon6{padding:6px;background:#b9b196}#mon6:after,#led6{display:none}#osw{gap:2px}#ostop button{padding:2px 8px}.w6{left:2px!important;top:2px!important;width:calc(100% - 4px)!important;height:calc(100% - 36px)!important;max-height:none}.card{max-height:94vh}}
+@media(max-width:700px){#scr6{width:94vw;aspect-ratio:auto;height:calc(100vh - 130px)}#mon6{padding:8px 8px 24px}.w6{left:2px!important;top:2px!important;width:calc(100% - 4px)!important;height:calc(100% - 36px)!important;max-height:none}#tray6{display:none}}
+#stand{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);z-index:4;display:none}#stand.on{display:block}#ostop{gap:8px}
+
+/* terminal, as in versions 11 and 13 */
+#pc.classic #crt{padding:0}#pc.classic #bar{background:none;color:inherit;font:inherit;font-size:12px}#pc.classic #crt #bar button{font:inherit;color:var(--term);background:#071a10;border:1px solid #2c6b42;height:auto;padding:.1em .7em}#pc.classic #task,#pc.classic #out,#pc.classic #line{background:transparent;margin:0}#pc.classic #task{border:0;border-bottom:1px solid #1d4a2e}#pc.classic #out{border:0}#pc.classic #line{border:0;border-top:1px solid #1d4a2e}
+#pc.classic{position:fixed;inset:0;display:none;z-index:6;background:rgba(0,0,0,.86);align-items:center;justify-content:center;padding:10px}
+#pc.classic.on{display:flex;animation:fade .35s}
+#pc.classic #crt{width:min(900px,100%);height:min(640px,100%);display:flex;flex-direction:column;background:#04100a;border:10px solid #2a2a28;border-radius:10px;box-shadow:0 0 60px #000,inset 0 0 60px #000;font:14px/1.45 'Courier New',monospace;color:var(--term)}
+#pc.classic #crt button,#pc.classic #crt input{font:inherit;color:var(--term);background:#071a10;border:1px solid #2c6b42}
+#pc.classic #crt button:hover{background:#12402a;color:#c9ffd9}
+#pc.classic #bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid #1d4a2e;font-size:12px}
+#pc.classic #task{padding:6px 10px;border-bottom:1px solid #1d4a2e;color:#e0b45c;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#pc.classic #task input{width:11em;max-width:45vw;padding:1px 4px;color:#ffd98a}
+#pc.classic #task small{width:100%;color:#a08a55}
+#pc.classic #out{flex:1;overflow:auto;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+#pc.classic #out .in{color:#d8f5df}#pc.classic #out .err{color:#e98a6f}#pc.classic #out .ok{color:#e0b45c}
+#pc.classic #line{display:flex;gap:8px;padding:8px 10px;border-top:1px solid #1d4a2e}
+#pc.classic #line input{flex:1;min-width:0;border:0!important;background:transparent!important;outline:none;font-size:16px!important}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="obj"></div>
+<div id="top"><button id="nb" title="Notebook" aria-label="Notebook">✎</button><button id="hint" title="Hint" aria-label="Hint">?</button><button id="fs" title="Fullscreen" aria-label="Fullscreen">⛶</button><button id="snd" title="Sound" aria-label="Sound">♪</button><button id="pz" title="Pause" aria-label="Pause">II</button></div>
+<div id="xh"></div><button id="stand" type="button">Stand up (X)</button>
+<div id="prompt"></div><div id="inv"></div><div id="toast" role="status"></div><div id="tv"></div><div id="os"><div id="osw"><div id="ostop"><button id="osstand" type="button">Stand up</button><button id="osx" type="button">Leave desk ✕ (Esc)</button></div><div id="mon6"><div id="scr6"><div id="boot6"></div><div id="ic6"></div><div id="wins"></div><div id="sm6"></div><div id="logon6"></div><div id="bar6"><button data-act="start"><b>⊞ Start</b></button><div id="tk6"></div><div id="tray6"><span id="usb6"></span>🖧 <span id="clk6"></span></div></div><div class="crt6"></div></div><div id="led6"></div></div></div></div>
+<div id="pc"><div id="crt">
+ <div id="bar"><span id="stat"></span><button id="pcx" title="Close terminal (Esc)">×</button></div>
+ <div id="task"></div><div id="out" aria-live="polite"></div>
+ <form id="line" autocomplete="off"><span id="ps"></span><input id="cmd" aria-label="Terminal input" autocapitalize="off" autocorrect="off" spellcheck="false"></form>
+</div></div>
+<div id="m"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+
+/* ================= SAVE ================= */
+const KEY='aman.lastaccess.v1';
+const fresh=()=>({inv:[],f:{},done:{},hl:{},hashed:{},ed:{},era:2014,hist:[],scr:[],cwd:'/home/aman',v:0,pos:[0,0],yaw:0,sel:null});
+let S=fresh(),hadSave=false,saveWarned=false;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d==='object'){for(const k in S)if(d[k]!==undefined&&(k==='sel'||(typeof d[k]===typeof S[k]&&Array.isArray(d[k])===Array.isArray(S[k]))))S[k]=d[k];hadSave=!!S.f.intro}}catch(e){console.warn('Save could not be read',e)}
+if(!(S.pos.length===2&&S.pos.every(Number.isFinite)))S.pos=[0,0];
+if(!Number.isFinite(S.yaw))S.yaw=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('This browser is blocking storage: progress will not be saved.',5000)}}}
+function restart(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
+
+/* ================= SHA-256 (real digests, also works from file://) ================= */
+function sha256(str){const b=Array.from(new TextEncoder().encode(str)),len=b.length*8,K=[],H=[];
+ for(let n=2;K.length<64;n++){let p=true;for(let d=2;d*d<=n;d++)if(n%d===0){p=false;break}if(p){if(H.length<8)H.push((Math.sqrt(n)%1)*4294967296|0);K.push((Math.cbrt(n)%1)*4294967296|0)}}
+ b.push(128);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(Math.floor(len/Math.pow(2,i*8))&255);
+ const r=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<64;i++)w[i]=i<16?(b[o+4*i]<<24|b[o+4*i+1]<<16|b[o+4*i+2]<<8|b[o+4*i+3]):(w[i-16]+(r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3))+w[i-7]+(r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10)))|0;
+  let [a,bb,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&c)^(bb&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+  [a,bb,c,d,e,f,g,h].forEach((v,i)=>H[i]=(H[i]+v)|0)}
+ return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+
+/* ================= VIRTUAL FILESYSTEM (fixed, fictional, read-only) ================= */
+const AUTH=`Nov 12 17:58:02 aman-ws07 sshd: ACCEPTED password for k.reyes from 10.20.0.23
+Nov 12 18:31:44 aman-ws07 sshd: session closed for k.reyes
+Nov 12 19:02:10 aman-ws07 sshd: ACCEPTED password for o.brandt from 10.20.0.31
+Nov 12 22:00:00 aman-ws07 cron: session opened for svc_backup (nightly job)
+Nov 12 22:04:19 aman-ws07 cron: session closed for svc_backup
+Nov 12 23:47:51 aman-ws07 sshd: FAILED password for y.mansour from 10.20.0.12
+Nov 12 23:48:03 aman-ws07 sshd: ACCEPTED password for y.mansour from 10.20.0.12
+Nov 13 00:15:27 aman-ws07 sshd: session closed for y.mansour
+Nov 13 02:14:05 aman-ws07 sshd: FAILED password for admin from 203.0.113.66
+Nov 13 02:14:07 aman-ws07 sshd: FAILED password for root from 203.0.113.66
+Nov 13 02:14:09 aman-ws07 sshd: FAILED password for y.mansour from 203.0.113.66
+Nov 13 02:14:12 aman-ws07 sshd: FAILED password for y.mansour from 203.0.113.66
+Nov 13 02:14:14 aman-ws07 sshd: FAILED password for k.reyes from 203.0.113.66
+Nov 13 02:14:17 aman-ws07 sshd: FAILED password for svc_backup from 203.0.113.66
+Nov 13 02:14:19 aman-ws07 sshd: FAILED password for svc_backup from 203.0.113.66
+Nov 13 02:30:40 aman-ws07 sshd: FAILED password for o.brandt from 203.0.113.66
+Nov 13 02:41:02 aman-ws07 sshd: ACCEPTED password for o.brandt from 203.0.113.66
+Nov 13 02:44:18 aman-ws07 sudo: o.brandt : COMMAND=/usr/sbin/useradd -G sudo svc_bakup
+Nov 13 02:45:50 aman-ws07 useradd: new user: name=svc_bakup, shell=/bin/bash
+Nov 13 02:47:12 aman-ws07 sshd: ACCEPTED password for svc_bakup from 203.0.113.66
+Nov 13 02:49:30 aman-ws07 sudo: svc_bakup : COMMAND=/bin/rm /home/aman/records/case07.rec
+Nov 13 02:55:04 aman-ws07 sudo: svc_bakup : COMMAND=/usr/bin/truncate -s 0 /var/log/audit.log
+Nov 13 03:02:33 aman-ws07 login: ACCEPTED password for y.mansour on tty1 (local console)
+Nov 13 03:09:57 aman-ws07 sshd: session closed for svc_bakup
+Nov 13 03:17:00 aman-ws07 systemd: lockdown requested by y.mansour`;
+const rec=(t,src,note)=>`AMAN INCIDENT RECORD · CASE 07
+Author: y.mansour
+Opened: Nov 13 03:11
+${t}
+Source address: ${src}
+${note}`;
+const CASES={
+ 'case07_a.del':rec('Account used: svc_backup',"203.0.113.66",'Finding: routine backup job misfired. No intrusion. Close the case.'),
+ 'case07_b.del':rec('Account used: svc_bakup',"203.0.113.66",`Finding: svc_bakup is not ours. It was created with o.brandt's session, from outside.
+A stolen session or Brandt himself: the log alone cannot say which.
+I have locked the building. If I am not here when you read this:
+QU1BTl9TRUNSRVQ=
+It is not locked, only dressed. For what follows it, step back three.`),
+ 'case07_c.del':rec('Account used: svc_bakup',"10.20.0.12",'Finding: activity came from the lead engineer’s own desk. Suspect: y.mansour.')};
+const GOOD='case07_b.del',GOODHASH=sha256(CASES[GOOD]+'\n');
+const RDIR='/home/aman/recovered';
+const FS={
+'/home/aman/notes.txt':`Notes, Y.M.
+- Read the incident printout before touching anything.
+- A log is a witness. Filter it first, then read the end of it.
+- Never trust a recovered file until its digest matches the custody form.`,
+'/home/aman/investigation.txt':`Case 07, working file.
+Question 1: who was knocking?   (filter the failures)
+Question 2: what happened last? (the end of the same log)
+Question 3: which name does not belong? (compare with the staff list)
+Question 4: what did they delete?`,
+'/var/log/auth.log':AUTH,
+'/var/log/access.log':`10.20.0.23 - k.reyes [12/Nov 17:59] "GET /portal/dashboard" 200
+10.20.0.12 - y.mansour [12/Nov 23:49] "GET /portal/cases/07" 200
+203.0.113.66 - - [13/Nov 02:13] "GET /portal/login" 200
+203.0.113.66 - - [13/Nov 02:13] "GET /portal/staff" 403`,
+'/var/log/network.log':`Nov 13 02:12:58 fw: ALLOW in  203.0.113.66 -> 10.20.0.7:22
+Nov 13 02:56:11 fw: ALLOW out 10.20.0.7 -> 203.0.113.66:4444
+Nov 13 03:17:02 fw: policy LOCKDOWN applied`,
+'/encrypted/message.enc':`ZKHUH L ZHQW LV ZULWWHQ GRZQ`,
+'/encrypted/recovery.key':`[sealed key material. Passphrase required: unseal FILE PASSPHRASE]`,
+'/scripts/audit.py':`# List accounts that are missing from the staff roster.
+ROSTER = {"y.mansour", "k.reyes", "o.brandt", "svc_backup"}
+
+def unknown(accounts):
+    # a near-match is close enough, right?
+    return [a for a in accounts if not any(a[:6] == r[:6] for r in ROSTER)]`,
+'/scripts/monitor.py':`# Raise an alert after repeated failures.
+THRESHOLD = 50   # TODO(YM): far too high
+
+def alert(failures):
+    return failures >= THRESHOLD`,
+'/network/capture-summary.txt':`Capture summary, 13 Nov (partial)
+Flows to and from aman-ws07 (10.20.0.7). Full records: /network/capture.csv
+Columns: time,src,dst,dport,bytes,dir     (dir: in = towards ws07, out = from ws07)
+
+Reading a capture:
+- Staff traffic comes from 10.20.0.x. Anything else touching port 22 is SSH exposed to the outside,
+  which invites password guessing.
+- Exfiltration (data theft) looks like an unusual outbound port, a large byte count, and timing
+  right after someone covered their tracks.
+- Always match capture times against the authentication log.`,
+'/system/security.yml':`lockdown: ACTIVE
+monitor, audit: repaired
+release: requires the sealed file signed in 2006 (archive safe)
+status: DEAD END. No 2014 record can name the intruder.`,
+'/network/capture.csv':`time,src,dst,dport,bytes,dir
+23:49:02,10.20.0.12,10.20.0.7,443,2310,in
+23:58:40,10.20.0.31,10.20.0.7,22,9120,in
+00:21:17,10.20.0.31,10.20.0.7,22,640,in
+02:12:58,203.0.113.66,10.20.0.7,22,512,in
+02:14:05,203.0.113.66,10.20.0.7,22,3140,in
+02:30:40,203.0.113.66,10.20.0.7,22,980,in
+02:41:02,203.0.113.66,10.20.0.7,22,6120,in
+02:47:12,203.0.113.66,10.20.0.7,22,8450,in
+02:56:11,10.20.0.7,203.0.113.66,4444,50528768,out
+03:09:57,203.0.113.66,10.20.0.7,22,310,in
+03:17:02,10.20.0.7,203.0.113.66,4444,0,blocked`};
+const ATK='203.0.113.66',CAP='/network/capture.csv',NL='/var/log/network.log';
+/* Mission state: one function, derived from the final puzzle of each mission. */
+const GATE=[['/encrypted/',2],['/network/',3],['/scripts/',4]],MINM={caesar:2,unseal:2,flows:3,edit:4,test:4};
+function mis(){return!S.done.restore?1:!S.done.unseal?2:!S.done.brandt?3:!(S.done.fixmon&&S.done.fixaud)?4:5}
+const gated=k=>GATE.some(([p,m])=>k.startsWith(p)&&mis()<m);
+const MN=['Digital Forensics','Cryptography','Network Analysis','The Lost Year'];
+const missionList=()=>'<ul>'+MN.map((n,i)=>{const m=i+1,c=m<4?mis()>m:!!S.done.unmask,cur=!c&&mis()>=m;return`<li${c||cur?'':' class="none"'}>Mission ${m} · ${n}: ${c?'completed':cur?'current':'locked'}</li>`}).join('')+'</ul>';
+const F06=Object.assign(Object.create(null),{
+'/home/aman/readme.txt':`Old workstation, June 2006. The archive is in /archive06.`,
+'/archive06/records.txt':`ARCHIVE RECORDS · June 2006 · kept by the day intern (Y.M.)
+R-101  2006-05-02  Intake: ledger binders A to C, shelved.
+R-104  2006-05-09  Loan returned from the regional gallery.
+R-112  2006-05-14  Safe, lab 214: its key is kept by the night curator.
+R-113  2006-05-14  Custody note for the safe key filed as note.enc. Cipher step: the last digit of this room's number.
+R-118  2006-05-30  Backups run nightly. The tail of each log is archived in /archive06/backup.
+R-120  2006-06-01  Hidden account svc_bakup found and disabled. Owner: see the sealed file in the safe.`,
+'/archive06/note.enc':`XLI OIC AEMXW FILMRH XLI GPSGO. WIX XLI LERHW XS XLI PEWX HSSV XMQI.`,
+'/archive06/auth06.log':`2006-06-01 08:55 badge B-0102 DOOR 214 OPEN
+2006-06-01 09:30 login y.mansour (intern) ok
+2006-06-01 13:12 badge B-0102 DOOR 214 OPEN
+2006-06-01 17:48 badge B-0102 DOOR 214 CLOSE
+2006-06-01 18:30 login d.karam ok
+2006-06-01 19:05 badge B-0611 DOOR 214 OPEN
+-- log cut at 19:06: remaining entries moved to backup --`,
+'/archive06/backup/README.txt':`Tape tail of auth06.log, encoded for the old mail gateway (Base64).`,
+'/archive06/backup/auth.tail.b64':`MjAwNi0wNi0wMSAyMTo0MCBiYWRnZSBCLTA2MTEgRE9PUiAyMTQgT1BFTgoyMDA2LTA2LTAxIDIxOjUyIGJhZGdlIEItMDYxMSBET09SIDIxNCBDTE9TRQ==`});
+const EVID=`AMAN · SEALED FILE · JUNE 2006
+Subject: hidden account svc_bakup
+Created by: d.karam, systems administrator
+Remote address used: 203.0.113.66 (his home line)
+Badge B-0611 (d.karam): last door opening 21:40, 1 June
+Action: dismissed; account disabled.
+
+"If svc_bakup ever returns, ask who knew the account.
+It is him. Keep this sealed until then."   Y. Mansour, intern`;
+const KEYNOTE=`RECOVERY NOTE (unsealed)
+Y.M. is safe in the B1 archive with the offline backup.
+The capture of that night is in /network. The account sent
+something out, and the capture says what and where.
+
+A hash can be checked but never decrypted. This key needed
+its passphrase: that is what a cipher is for.
+
+Next: read the capture. Mission 3.`;
+const DIARY=`Nov 13, 03:05
+If you read this, you found the printout and decoded my message.
+I did not leave. At 03:02 I sat at the console while svc_bakup
+was still signed in, cut the uplink and locked the building.
+Then I carried the offline backup down to the B1 archive.
+They wiped the logs. They did not wipe the capture.
+The key in /encrypted opens with the secret from the report,
+the one that was dressed, not locked.   Y.`;
+const mounted=()=>!!S.f.usbIn;
+function files(){if(S.era===2006)return F06;const o=Object.assign(Object.create(null),FS);if(mounted()){o[RDIR+'/README.txt']=`Carving run on evidence USB.
+Files that had been deleted are written out with the extension .del
+More than one version of a record may survive. They cannot all be true.`;for(const k in CASES)o[RDIR+'/'+k]=CASES[k]}for(const k in S.ed)if(k in o)o[k]=S.ed[k];for(const k in o)if(gated(k))delete o[k];return o}
+const isDir=p=>p==='/'||(p===RDIR&&S.era!==2006)||Object.keys(files()).some(f=>f.startsWith(p+'/'));
+function resolve(p){if(p==='~'||p.startsWith('~/'))p='/home/aman'+p.slice(1);const parts=(p.startsWith('/')?p:S.cwd+'/'+p).split('/'),o=[];for(const x of parts){if(x==='..')o.pop();else if(x&&x!=='.')o.push(x)}return'/'+o.join('/')}
+function children(d){const set=new Set(),pre=d==='/'?'/':d+'/';for(const f in files())if(f.startsWith(pre)){const r=f.slice(pre.length),i=r.indexOf('/');set.add(i<0?r:r.slice(0,i+1))}if(d==='/home/aman'&&S.era!==2006)set.add('recovered/');return[...set].sort()}
+const restricted=p=>(p==='/system'||p.startsWith('/system/'))&&mis()<5;
+function readFile(p,cmd){const a=resolve(p),F=files();if(restricted(a))throw cmd+': '+p+': Permission denied';if(own(F,a)||a in F)return{path:a,text:F[a]};throw cmd+': '+p+(isDir(a)?': Is a directory':': No such file or directory')}
+
+/* ================= COMMANDS: a fixed registry. Nothing is ever evaluated. ================= */
+function tokenize(line){const t=[];let cur='',q=null,has=false;
+ for(const ch of line){if(q){if(ch===q)q=null;else cur+=ch}else if(ch==='"'||ch==="'"){q=ch;has=true}else if(/\s/.test(ch)){if(has||cur){t.push(cur);cur='';has=false}}else if(ch==='|'){if(has||cur){t.push(cur);cur='';has=false}t.push({pipe:1})}else cur+=ch}
+ if(q)throw'syntax error: unterminated quote';if(has||cur)t.push(cur);return t}
+const lines=t=>t===''?[]:t.replace(/\n$/,'').split('\n');
+function source(cmd,paths,stdin){if(paths.length)return paths.map(p=>readFile(p,cmd));if(stdin)return[{path:stdin.src,text:stdin.out}];throw cmd+': missing file operand'}
+function headTail(cmd,args,stdin){let n=10;const rest=[];for(let i=0;i<args.length;i++){const a=args[i];let m;
+  if(a==='-n'){n=args[++i]}else if((m=a.match(/^-n(.+)$/))||(m=a.match(/^--lines=(.+)$/))||(m=a.match(/^-(\d+)$/)))n=m[1];else if(a.startsWith('-'))throw cmd+': unsupported option '+a;else rest.push(a)}
+ if(!/^\d+$/.test(String(n)))throw cmd+': invalid number of lines: ‘'+(n===undefined?'':n)+'’';n=+n;
+ const src=source(cmd,rest,stdin);const out=src.map(s=>{const l=lines(s.text);return(src.length>1?'==> '+s.path+' <==\n':'')+(cmd==='head'?l.slice(0,n):n?l.slice(-n):[]).join('\n')}).join('\n');
+ return{out,n,files:src.map(s=>s.path),src:src[0].path}}
+const CMD={
+ help:()=>({out:`help  ls [-a] [-l]  cd  pwd  cat  head -n N  tail -n N
+grep [-i -n -v -c] PATTERN FILE   find DIR -name PATTERN
+file  sha256sum  base64 [-d]  echo  history  clear  exit
+restore FILE     (accept a recovered record as evidence)`+(mis()>=2?'\ncaesar -d N FILE     (undo a Caesar shift of N places)\nunseal FILE PASSPHRASE   (open a sealed key)':'')+(mis()>=3?'\nflows ADDRESS        (summarise the capture for one address)':'')+(mis()>=4?'\nedit FILE            (list numbered lines)   edit FILE LINE "TEXT"   edit -r FILE (reset)\ntest monitor.py | test audit.py   (replay the night\'s log)':'')+`
+One pipe is allowed:  cat FILE | grep TEXT
+Up/Down: history.  Tab: complete a path.`+(S.era===2006?'\nOld archive: /archive06. The same tools work here.':'')+(S.f.safeOpen&&S.era!==2006?'\nunmask NAME          (name the 2014 intruder)':'')}),
+ pwd:()=>({out:S.cwd}),
+ cd:a=>{const p=resolve(a[0]||'~');if(restricted(p))throw'cd: '+a[0]+': Permission denied';if(!isDir(p))throw'cd: '+a[0]+': '+(p in files()?'Not a directory':'No such file or directory');S.cwd=p;return{out:''}},
+ ls:a=>{const long=a.some(x=>/^-[a-z]*l/.test(x)),t=a.filter(x=>!x.startsWith('-'))[0]||'.',p=resolve(t);if(restricted(p))throw'ls: '+t+': Permission denied';if(p in files())return{out:t};if(!isDir(p))throw'ls: '+t+': No such file or directory';
+  const c=children(p);return{out:long?c.map(n=>n.endsWith('/')?'dr-xr-x---  -     '+n:'-r--r-----  '+String(files()[(p==='/'?'':p)+'/'+n].length).padEnd(6)+n).join('\n'):c.join('   ')}},
+ cat:(a,i)=>{const s=source('cat',a,i);return{out:s.map(x=>x.text).join('\n'),files:s.map(x=>x.path),src:s[0].path}},
+ head:(a,i)=>headTail('head',a,i),
+ tail:(a,i)=>headTail('tail',a,i),
+ grep:(a,i)=>{let fl='';const r=[];for(const x of a){if(/^-[invc]+$/.test(x))fl+=x.slice(1);else if(x.startsWith('-')&&x.length>1)throw'grep: unsupported option '+x;else r.push(x)}
+  if(!r.length)throw'usage: grep [-i -n -v -c] PATTERN FILE';const pat=r.shift(),src=source('grep',r,i),low=fl.includes('i'),needle=low?pat.toLowerCase():pat;
+  const out=src.map(s=>{const hit=lines(s.text).map((l,n)=>[l,n+1]).filter(([l])=>(low?l.toLowerCase():l).includes(needle)!==fl.includes('v'));const pre=src.length>1?s.path+':':'';return fl.includes('c')?pre+hit.length:hit.map(([l,n])=>pre+(fl.includes('n')?n+':':'')+l).join('\n')}).filter(x=>x!=='').join('\n');
+  return{out,pat,flags:fl,files:src.map(s=>s.path),src:src[0].path}},
+ find:a=>{let start='.',pat=null,i=0;if(a[0]&&!a[0].startsWith('-'))start=a[i++];for(;i<a.length;i++){if(a[i]==='-name'&&a[i+1]!==undefined)pat=a[++i];else throw'find: only "find DIR -name PATTERN" is supported'}
+  const p=resolve(start);if(restricted(p))throw'find: '+start+': Permission denied';if(!isDir(p)&&!(p in files()))throw'find: '+start+': No such file or directory';
+  const glob=(g,s)=>{let gi=0,si=0,star=-1,mark=0;while(si<s.length){if(g[gi]==='*'){star=gi++;mark=si}else if(g[gi]==='?'||g[gi]===s[si]){gi++;si++}else if(star>=0){gi=star+1;si=++mark}else return false}while(g[gi]==='*')gi++;return gi===g.length};
+  const hit=Object.keys(files()).filter(f=>(f===p||f.startsWith(p==='/'?'/':p+'/'))&&!restricted(f)&&(pat===null||glob(pat,f.split('/').pop()))).sort();return{out:hit.join('\n'),pat,start:p}},
+ file:a=>{if(!a.length)throw'usage: file FILE';return{out:a.map(x=>{const p=resolve(x);if(isDir(p))return x+': directory';readFile(x,'file');return x+': '+(p.endsWith('.py')?'Python script, ASCII text':p.endsWith('.del')?'recovered deleted file, ASCII text':p.endsWith('.enc')?'ASCII text (encoded or enciphered)':'ASCII text')}).join('\n')}},
+ sha256sum:(a,i)=>{const s=source('sha256sum',a,i);s.forEach(x=>S.hashed[x.path]=1);return{out:s.map(x=>sha256(x.text.replace(/\n?$/,'\n'))+'  '+(a.length?x.path:'-')).join('\n'),files:s.map(x=>x.path)}},
+ base64:(a,i)=>{const dec=a.some(x=>x==='-d'||x==='--decode'||x==='-D'),r=a.filter(x=>!x.startsWith('-'));const bad=a.find(x=>x.startsWith('-')&&!['-d','--decode','-D'].includes(x));if(bad)throw'base64: unsupported option '+bad;
+  const s=source('base64',r,i)[0];const text=i&&!r.length?s.text+(i.echo?'\n':''):s.text+'\n';
+  if(dec){try{const bin=atob(text.replace(/\s/g,''));return{out:new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}}catch(e){throw'base64: invalid input'}}
+  return{out:btoa(String.fromCharCode(...new TextEncoder().encode(text)))}},
+ echo:a=>({out:a.join(' '),echo:1}),
+ history:()=>({out:S.hist.map((h,i)=>String(i+1).padStart(3)+'  '+h).join('\n')}),
+ caesar:(a,i)=>{let n=null,dec=false;const r=[];for(const x of a){if(x==='-d'||x==='--decode')dec=true;else if(/^\d+$/.test(x)&&n===null)n=+x;else if(x.startsWith('-')&&x.length>1)throw'caesar: unsupported option '+x;else r.push(x)}
+  if(n===null)throw'usage: caesar -d N FILE';const s=source('caesar',r,i)[0],k=(dec?26-n%26:n)%26;
+  return{out:s.text.replace(/[A-Za-z]/g,c=>{const b=c<'a'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+k)%26+b)}),src:s.path}},
+ unseal:a=>{if(a.length!==2)throw'usage: unseal FILE PASSPHRASE';const s=readFile(a[0],'unseal');if(s.path!=='/encrypted/recovery.key')throw'unseal: '+a[0]+': not a sealed key';if(a[1]!=='AMAN_SECRET')throw'unseal: wrong passphrase';return{out:KEYNOTE,ok:1,files:[s.path]}},
+ flows:a=>{const addr=a[0];if(!addr)throw'usage: flows ADDRESS';if(!files()[CAP])throw'flows: no capture on this system';const L=files()[CAP].split('\n').slice(1).map(l=>l.split(',')).filter(f=>f[1]===addr||f[2]===addr);if(!L.length)return{out:addr+': no flows',addr};
+  const fm=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':b>=1024?(b/1024).toFixed(1)+' KB':b+' B',g=d=>L.filter(f=>f[5]===d),sum=x=>x.reduce((t,f)=>t+ +f[4],0),ports=x=>[...new Set(x.map(f=>f[3]))].join(','),ins=g('in'),outs=g('out');
+  return{out:addr+': '+L.length+' flows\n  to aman-ws07:   '+ins.length+' flows, '+fm(sum(ins))+', port '+ports(ins)+'\n  from aman-ws07: '+outs.length+' flows, '+fm(sum(outs))+(outs.length?', port '+ports(outs):'')+'\n  first seen '+L[0][0]+', last seen '+L[L.length-1][0],addr}},
+ edit:a=>{if(a[0]==='-r'){const p=resolve(a[1]||'');if(!p.startsWith('/scripts/')||!(p in FS))throw'edit: nothing to reset';delete S.ed[p];return{out:'reset '+a[1],quiet:1}}
+  if(!a.length)throw'usage: edit FILE [LINE "TEXT"]';const p=resolve(a[0]);if(!p.startsWith('/scripts/')||!(p in files()))throw'edit: '+a[0]+': only the scripts in /scripts can be edited';
+  const L=files()[p].split('\n');if(a.length===1)return{out:L.map((l,n)=>String(n+1).padStart(2)+'  '+l).join('\n'),quiet:1};
+  const n=+a[1];if(!Number.isInteger(n)||n<1||n>L.length+1)throw'edit: line '+a[1]+' is out of range (1-'+(L.length+1)+')';
+  L[n-1]=a.slice(2).join(' ');S.ed[p]=L.join('\n');return{out:'line '+n+' replaced. Now run: test '+p.split('/').pop(),quiet:1}},
+ test:a=>{if(a.length!==1)throw'usage: test monitor.py | audit.py';const p=a[0].includes('/')?resolve(a[0]):'/scripts/'+a[0],F=files();if(!(p in F)||!p.endsWith('.py')||!p.startsWith('/scripts/'))throw'test: '+a[0]+': no such script';const t=F[p],R=[],name=p.split('/').pop();
+  if(name==='monitor.py'){const th=t.match(/^THRESHOLD\s*=\s*(\d+)/m),al=t.match(/^def alert\(failures\):\s*\n\s+return failures\s*(>=|>)\s*(THRESHOLD|\d+)\s*(?:#.*)?$/m),rd=!!(al&&(al[2]!=='THRESHOLD'||th));let trig=()=>false;
+   if(rd){const n=al[2]==='THRESHOLD'?+th[1]:+al[2],ge=al[1]==='>=';trig=f=>ge?f>=n:f>n}
+   R.push(['alert() is still readable by the test runner',rd],['02:14 burst: 7 failures from 203.0.113.66 raise an alert',rd&&trig(7)],['23:47 one mistyped password stays quiet',rd&&!trig(1)])}
+  else if(name==='audit.py'){const rm=t.match(/^ROSTER\s*=\s*\{([^}]*)\}/m),ros=rm?[...rm[1].matchAll(/"([^"]+)"/g)].map(x=>x[1]):[],body=(t.split(/^def unknown\(accounts\):/m)[1]||'').replace(/#.*$/gm,''),
+    exact=/\bnot in ROSTER\b/.test(body)||/set\(accounts\)\s*-\s*ROSTER|set\(accounts\)\.difference\(ROSTER\)/.test(body),loose=/\[\s*:|startswith|endswith|difflib|\.find\(|any\(/.test(body),
+    names=[...new Set([...AUTH.matchAll(/for (\S+) (?:from|on)/g)].map(x=>x[1]))],flag=n=>exact&&!loose?!ros.includes(n):!ros.some(r=>r.slice(0,6)===n.slice(0,6));
+   R.push(['svc_bakup is flagged',flag('svc_bakup')&&!ros.includes('svc_bakup')],['real staff and svc_backup are not flagged',['y.mansour','k.reyes','o.brandt','svc_backup'].every(n=>ros.includes(n)&&!flag(n))],['flagged on the night: '+names.filter(flag).join(', '),true])}
+  else throw'test: no tests for '+name;
+  const pass=R.every(r=>r[1]);return{out:R.map(r=>(r[1]?'PASS  ':'FAIL  ')+r[0]).join('\n')+'\n'+(pass?'ALL TESTS PASSED':'TESTS FAILED'),pass:pass?name.replace('.py',''):null,script:name.replace('.py','')}},
+ unmask:a=>{if(S.era===2006||!S.f.safeOpen)throw'unmask: command not found';if(a.length!==1)throw'usage: unmask NAME';if(a[0].toLowerCase()!=='d.karam')throw'unmask: no match in the sealed 2006 file';return{out:'MATCH: d.karam. Hidden account svc_bakup, address 203.0.113.66, badge B-0611.',ok:1}},
+ restore:a=>{if(a.length!==1)throw'usage: restore FILE';const s=readFile(a[0],'restore');
+  if(!s.path.endsWith('.del'))throw'restore: '+a[0]+': not a recovered deleted record';
+  if(!S.f.custody)throw'restore: no custody digest on file. An original fingerprint was recorded on paper somewhere in this office.';
+  if(!S.hashed[s.path])throw'restore: '+a[0]+': compute and compare its digest first (chain of custody).';
+  if(s.path!==RDIR+'/'+GOOD)throw'restore: INTEGRITY CHECK FAILED. Digest does not match custody form AMN-07. Copy rejected.';
+  return{out:'Integrity verified against custody form AMN-07.\n\n'+s.text,files:[s.path]}}
+};
+
+/* ================= PUZZLES ================= */
+const AL='/var/log/auth.log';
+const only=(r,f)=>r.files&&r.files.length===1&&r.files[0]===f;
+const PUZ=[
+{id:'failed',needs:['report'],tpl:['grep "FAILED" ',''],label:'Who was knocking?',expected:'grep "FAILED" '+AL,variants:['grep -i failed '+AL,'cat '+AL+' | grep FAILED','relative path from the current directory'],
+ test:(c,r)=>c==='grep'&&only(r,AL)&&!/[vc]/.test(r.flags)&&(r.pat==='FAILED'||(r.flags.includes('i')&&r.pat.toLowerCase()==='failed')),
+ ok:'Evidence logged: a burst of failures from 203.0.113.66, starting 02:14:05.',bad:'Filter for the failures in the authentication log.',
+ hints:['The printout says which kind of record holds sign-ins. System logs live in one folder.','Explore with  ls /var/log  and look for the file about authentication.','Complete the command with the full path of the authentication log inside /var/log.']},
+{id:'tail',needs:['failed'],tpl:['tail -n ',' '+AL],label:'What happened last?',expected:'tail -n 8 '+AL,variants:['tail -8 FILE','tail -n8 FILE','cat FILE | tail -n 8'],
+ test:(c,r)=>c==='tail'&&only(r,AL)&&r.n===8,
+ ok:'Evidence logged: an account was created, signed in, and deleted a case record.',bad:'That window does not match the engineer’s count.',
+ hints:['The engineer left a handwritten note about how much of the log matters.','The note points to her whiteboard, on the west side. Look for strokes.','Count every tally stroke on the whiteboard and use that as the number of lines.']},
+{id:'user',needs:['tail'],tpl:['grep "','" '+AL],label:'Which name does not belong?',expected:'grep "svc_bakup" '+AL,variants:['grep -n','grep -i','cat FILE | grep NAME'],
+ test:(c,r)=>c==='grep'&&only(r,AL)&&!/[vc]/.test(r.flags)&&(r.pat==='svc_bakup'||(r.flags.includes('i')&&r.pat.toLowerCase()==='svc_bakup')),
+ ok:'Evidence logged: svc_bakup is not on the staff list. It imitates svc_backup.',bad:'Search for the one account that should not exist.',
+ hints:['Compare the names at the end of the log with the staff list pinned in this office.','The staff list is on the west wall. Read each name letter by letter.','One account is a near-copy of a real service account, with a letter missing. Search the log for the copy.']},
+{id:'find',needs:['user','usbIn'],tpl:['find /home/aman -name "*.','"'],label:'What did they delete?',expected:'find /home/aman -name "*.del"',variants:['find / -name "*.del"','find recovered -name "*del"'],
+ test:(c,r)=>c==='find'&&['/','/home','/home/aman',RDIR].includes(r.start)&&(r.pat==='*.del'||r.pat==='*del'),
+ ok:'Evidence logged: three different copies of case07 survive. Only one can be genuine.',bad:'No deleted records matched.',
+ hints:['The evidence drive adds a folder under /home/aman. Something in it explains itself.','Read the README in /home/aman/recovered.','The README names the extension given to deleted files. Put that extension in the blank.']},
+{id:'restore',needs:['find','custody'],tpl:['restore ',''],label:'Verify, then restore the genuine record.',expected:'restore '+RDIR+'/'+GOOD,variants:['restore '+GOOD+' (inside the folder)'],
+ test:(c,r)=>c==='restore'&&only(r,RDIR+'/'+GOOD),
+ ok:'Integrity confirmed. Case 07 is recovered.',bad:'That copy cannot be accepted.',
+ hints:['A digest is a fingerprint of a file. Change one character and it changes completely.','Run  sha256sum  on each .del copy and compare with the custody form in your inventory.','The genuine copy is the one whose digest equals the custody form, character for character. Restore that one.']},
+{id:'b64',needs:['restore'],tpl:['echo ',' | base64 -d'],label:'Decode the string at the end of the report.',expected:'echo QU1BTl9TRUNSRVQ= | base64 -d',variants:['base64 --decode','tail the report, then decode its last string'],
+ test:(c,r)=>c==='base64'&&r.out.trim()==='AMAN_SECRET',ok:'Evidence logged: the string decodes to AMAN_SECRET. Base64 is an encoding, not encryption: no key was needed.',bad:'That did not decode to readable text. Check the string and the flag.',
+ hints:['The end of the recovered report holds a line of random-looking text ending in "=". The engineer called it dressed, not locked.','The cipher reference on the east bookshelf explains Base64. Your terminal has a base64 command with a decode flag, and echo can feed it through the pipe.','Print the string with echo, pipe it into base64 with its decode flag, and copy the string exactly from the report.']},
+{id:'caesar',needs:['b64'],tpl:['caesar -d ',' /encrypted/message.enc'],label:'Decrypt the sealed message.',expected:'caesar -d 3 /encrypted/message.enc',variants:['cat FILE | caesar -d 3','relative path'],
+ test:(c,r)=>c==='caesar'&&r.out.trim()==='WHERE I WENT IS WRITTEN DOWN',ok:'Evidence logged: “WHERE I WENT IS WRITTEN DOWN”. A cipher is unreadable without its key, here the shift.',bad:'That shift gives gibberish. Use the number the report asks for.',
+ hints:['The report said how far to go back. Turn that into a number.','A Caesar cipher shifts every letter by a fixed amount. The last line of the report names the amount in words.','Use caesar with the decode flag, the number of steps the report names, and the file /encrypted/message.enc.']},
+{id:'unseal',needs:['caesar','diary'],tpl:['unseal /encrypted/recovery.key ',''],label:'Unseal the recovery key.',expected:'unseal /encrypted/recovery.key AMAN_SECRET',variants:['quoted passphrase'],
+ test:(c,r)=>c==='unseal'&&!!r.ok,ok:'Evidence logged: the key is open. A cipher can be undone with its secret; a hash like the custody digest never can.',bad:'The passphrase is wrong. The diary says which secret opens it.',
+ hints:['The key file is sealed with a passphrase. You decoded a secret earlier in this mission.','The diary says which secret opens it: the one that was dressed, not locked.','Run unseal with the key file, then the decoded secret exactly as it decoded.']},
+{id:'flt',needs:['unseal'],tpl:['grep "','" /network/capture.csv'],label:'Filter the capture by the attacker address.',expected:'grep "203.0.113.66" /network/capture.csv',variants:['flows 203.0.113.66','cat FILE | grep ADDRESS'],
+ test:(c,r)=>(c==='grep'&&only(r,CAP)&&!/[vc]/.test(r.flags)&&r.pat===ATK)||(c==='flows'&&r.addr===ATK),ok:'Evidence logged: eight flows touch 203.0.113.66: SSH logins in, and one large flow out.',bad:'Filter the capture for the outside address from the logs.',
+ hints:['The attacker address showed up in the failures and in the firewall log.','The capture records are in a new folder; the summary beside them explains the columns.','Filter capture.csv for the full outside address, or run flows with that address.']},
+{id:'port',needs:['flt'],tpl:['grep "','" /network/capture.csv'],label:'Which port carried data out?',expected:'grep "4444" /network/capture.csv',variants:['grep :4444 /var/log/network.log'],
+ test:(c,r)=>c==='grep'&&(only(r,CAP)||only(r,NL))&&!/[vc]/.test(r.flags)&&r.pat.includes('4444'),ok:'Evidence logged: 48.2 MB left ws07 for 203.0.113.66 on port 4444 at 02:56:11. Not a port staff use.',bad:'No outbound transfer matched that.',
+ hints:['The firewall log showed one outbound connection to the attacker. Which port did it use?','The 02:56 line in network.log names the port after the address; the capture shows the bytes.','Filter the capture for that port number as it appears after the colon in the log.']},
+{id:'time',needs:['port'],tpl:['grep "','" '+AL],label:'What did svc_bakup do just before the transfer?',expected:'grep "02:5" '+AL,variants:['grep truncate FILE','grep -n 02:55 FILE'],
+ test:(c,r)=>c==='grep'&&only(r,AL)&&!/[vc]/.test(r.flags)&&/02:[45]|truncate|audit/i.test(r.pat)&&/truncate/.test(r.out),ok:'Evidence logged: at 02:55 svc_bakup emptied audit.log, one minute before 48 MB left. Cover-up, then theft.',bad:'That window does not show the cover-up.',
+ hints:['The transfer began at 02:56. What happened in the auth log just before?','Filter auth.log by the hour and the first minute digit around 02:56.','Search the log for the time prefix covering 02:50 to 02:59.']},
+{id:'brandt',needs:['time'],tpl:['grep "','" /network/capture.csv'],label:'Was Brandt at his own desk at 02:41?',expected:'grep "10.20.0.31" /network/capture.csv',variants:['flows 10.20.0.31'],
+ test:(c,r)=>(c==='grep'&&only(r,CAP)&&!/[vc]/.test(r.flags)&&r.pat==='10.20.0.31')||(c==='flows'&&r.addr==='10.20.0.31'),ok:'Evidence logged: Brandt’s desk went silent at 00:21. The 02:41 login came from outside: a guessed password, not Brandt.',bad:'Look at the traffic of Brandt’s own desk.',
+ hints:['The question is whether o.brandt’s own machine was active at 02:41.','The whiteboard network map on the west wall gives each person’s address. Find OB.','Filter the capture for the full address of that desk and read the last time it spoke.']},
+{id:'fixmon',needs:['brandt'],tpl:['edit /scripts/monitor.py 2 "THRESHOLD = ','"'],label:'Make the monitor alert on the 02:14 burst, then run: test monitor.py',expected:'edit /scripts/monitor.py 2 "THRESHOLD = 5" then test monitor.py',variants:['any threshold from 2 to 7','edit the return line instead'],
+ test:(c,r)=>c==='test'&&r.pass==='monitor',ok:'Evidence logged: the monitor now alerts during the 02:14 burst and ignores one typo.',bad:'The test fails. Edit the script, then run its test.',
+ hints:['Read the TODO the engineer left. Compare the threshold with the size of the burst.','Count the FAILED lines from the outside address around 02:14. One mistyped password must stay quiet. “edit FILE” lists numbered lines.','Edit the threshold line to a number small enough to fire on that burst but above one failure, then test monitor.py.']},
+{id:'fixaud',needs:['brandt'],tpl:['edit /scripts/audit.py 6 "    return [a for a in accounts if a ',']"'],label:'Make the audit flag look-alike accounts, then run: test audit.py',expected:'edit /scripts/audit.py 6 "    return [a for a in accounts if a not in ROSTER]"',variants:['return sorted(set(accounts) - ROSTER)'],
+ test:(c,r)=>c==='test'&&r.pass==='audit',ok:'Evidence logged: the audit now flags svc_bakup and spares real staff.',bad:'Not yet. Fix audit.py, then run its test.',
+ hints:['Read audit.py line by line. It compares names, but how?','It compares only the first letters of each name, so a look-alike passes. A roster check needs exact membership.','Replace the return line so a name is flagged when it is not in ROSTER, then test audit.py.']},
+{id:'lift',needs:['fixmon','fixaud'],tpl:['cat /system/',''],label:'Lift the lockdown: read the security policy.',expected:'cat /system/security.yml',variants:['cd /system, then cat security.yml'],
+ test:(c,r)=>c==='cat'&&only(r,'/system/security.yml'),ok:'Lockdown lifted: the policy approves the repaired monitor and audit.',bad:'Read the policy file in /system.',
+ hints:['The folder that held the building was Permission denied before.','Both tests passed, so it opens now. List it.','Read the one file in /system with cat.']},
+{id:'ar06',needs:['lift','in06'],tpl:['grep -i "','" /archive06/records.txt'],label:'2006: find the record about the safe key.',expected:'grep -i "safe" /archive06/records.txt',variants:['grep key FILE','cat FILE | grep -i safe'],
+ test:(c,r)=>c==='grep'&&only(r,'/archive06/records.txt')&&!/[vc]/.test(r.flags)&&/R-113/.test(r.out),ok:'Evidence logged: R-113. The key’s custody note is enciphered, and its shift is the last digit of this lab’s room number.',bad:'No record about the safe key matched.',
+ hints:['Start in the old archive folder. One file lists the intern’s records.','Filter the records for the object that needs a key.','Search records.txt for the word safe, ignoring case.']},
+{id:'cph06',needs:['ar06'],tpl:['caesar -d ',' /archive06/note.enc'],label:'2006: decipher the custody note.',expected:'caesar -d 4 /archive06/note.enc',variants:['cat FILE | caesar -d 4'],
+ test:(c,r)=>c==='caesar'&&/^THE KEY WAITS BEHIND THE CLOCK/.test(r.out.trim()),ok:'Evidence logged: “The key waits behind the clock. Set the hands to the last door opening.”',bad:'That shift gives gibberish. Check the record about the note.',
+ hints:['The record named how the shift is chosen: a digit from the room number.','The door plate in the 2014 lab gave the room number. Take its last digit.','Use caesar with the decode flag, that digit, and the note file.']},
+{id:'au06',needs:['cph06'],tpl:['grep "','" /archive06/auth06.log'],label:'2006: read the door events.',expected:'grep "OPEN" /archive06/auth06.log',variants:['grep -i door FILE'],
+ test:(c,r)=>c==='grep'&&only(r,'/archive06/auth06.log')&&!/[vc]/.test(r.flags)&&/door|open|badge/i.test(r.pat)&&/19:05/.test(r.out),ok:'Evidence logged: the last door opening shown is 19:05, but the log was cut at 19:06. The real last entry is missing.',bad:'Filter the door events in the 2006 authentication log.',
+ hints:['The note speaks of the last door time. Which log records doors?','The 2006 log lists badge events. Filter for the door being opened.','Search auth06.log for the event word that means the door was opened.']},
+{id:'bk06',needs:['au06'],tpl:['base64 -d ',''],label:'2006: recover the missing log tail from backup.',expected:'base64 -d /archive06/backup/auth.tail.b64',variants:['cat FILE | base64 -d'],
+ test:(c,r)=>c==='base64'&&/21:40/.test(r.out),ok:'Evidence logged: the last door opening was 21:40 by badge B-0611. Now the clock.',bad:'That did not decode. The backup README says how it is encoded.',
+ hints:['The log said its remaining entries moved to backup.','Read the README in the backup folder to learn how the tail is encoded.','Decode the backup file with base64 and its decode flag.']},
+{id:'unmask',needs:['safeOpen','back14'],tpl:['unmask ',''],label:'2014: name the intruder using the 2006 evidence.',expected:'unmask d.karam',variants:['unmask D.KARAM'],
+ test:(c,r)=>c==='unmask'&&!!r.ok,ok:'The match is exact. The intruder is named.',bad:'No match in the sealed file.',
+ hints:['The file from the 2006 safe names the person behind svc_bakup.','Read it again from your inventory. Find who owned the hidden account and badge B-0611.','Use unmask with that person’s username, written like the staff list.']}];
+const has=k=>!!(S.f[k]||S.done[k]);
+/* which commands count as an attempt at a puzzle (default: the first word of its template) */
+const TRIES={b64:['echo','base64'],flt:['grep','flows'],brandt:['grep','flows'],fixmon:['test'],fixaud:['test']};
+const attempted=(name,script)=>PUZ.find(p=>!S.done[p.id]&&p.needs.every(has)&&(TRIES[p.id]||[p.tpl[0].split(' ')[0]]).includes(name)&&(name!=='test'||!script||p.id===(script==='monitor'?'fixmon':'fixaud')));
+
+/* ================= OBJECTIVES, HINTS ================= */
+const STEPS=[
+{ok:()=>S.f.report,t:'Find out what was reported.',h:['Start with paper. The main desk is to the north.','A clipboard stands on the desk.','Click the clipboard to take the incident printout.']},
+{ok:()=>S.f.login,t:'Sign in to the workstation.',h:()=>!powered()?['The workstation is dark. Something has to start it.','Look under the desk, left of the chair.','Click the computer tower, then the chair to sit, then the monitor.']:S.f.sticky?['The sticky note is a riddle in two parts: someone who greets her, and a door.','A photograph and the door are both on the west side.','Join the name written with the photograph (lowercase) to the number on the door, with no space.']:['The workstation wants a password. People write reminders near their screens.','Look at the main monitor.','Read the sticky note on the monitor.']},
+{ok:()=>S.done.failed,t:'Examine the failed sign-ins.',p:'failed'},
+{ok:()=>S.done.tail,t:'Read the end of the authentication log.',p:'tail'},
+{ok:()=>S.done.user,t:'Identify the account that does not belong.',p:'user'},
+{ok:()=>S.f.usbIn,t:'Find the evidence drive and connect it.',h:()=>S.inv.includes('usb')?['The drive is in your inventory.','Select it, then click the main computer.','Select the USB drive at the bottom, then use it on the workstation monitor.']:S.f.card?['The access card should open something with a reader.','Look for a small red light on a cupboard, to the east.','Select the access card, then use it on the grey storage cabinet.']:['Evidence is kept in a cupboard that wants a card.','Someone left a badge hanging near the way out.','Take the access card from the hook by the door, on the west side.']},
+{ok:()=>S.done.find,t:'Recover the deleted records.',p:'find'},
+{ok:()=>S.f.custody,t:'Find the original fingerprint of Case 07.',h:['Paper custody forms are filed, not left out.','The filing cabinet is to the south. Read the label on it.','The cabinet code is the time, hour then minute, when the false account first signed in successfully. Your notebook and the log can tell you.']},
+{ok:()=>S.done.restore,t:'Verify and restore the genuine record.',p:'restore'},
+{ok:()=>S.done.b64,t:'Decode the string at the end of the report.',p:'b64'},
+{ok:()=>S.done.caesar,t:'Decrypt the sealed message.',p:'caesar'},
+{ok:()=>S.f.diary,t:'Find where she wrote it down.',h:['Her message says it is written down. Think of where people keep private writing.','It is a piece of furniture at the main desk, to the north.','The small cabinet beside the chair has a drawer front. Open it.']},
+{ok:()=>S.done.unseal,t:'Unseal the recovery key.',p:'unseal'},
+{ok:()=>S.done.flt,t:'Filter the capture by the attacker.',p:'flt'},
+{ok:()=>S.done.port,t:'Identify the outbound transfer.',p:'port'},
+{ok:()=>S.done.time,t:'Match it to the auth log.',p:'time'},
+{ok:()=>S.done.brandt,t:'Decide: Brandt, or a stolen session?',p:'brandt'},
+{ok:()=>S.done.fixmon,t:'Fix the monitor.',p:'fixmon'},
+{ok:()=>S.done.fixaud,t:'Fix the audit.',p:'fixaud'},
+{ok:()=>S.done.lift,t:'Read the security policy: the last route.',p:'lift'},
+{ok:()=>S.f.in06,t:'Step through the unlocked LAB 214 door.',h:['The policy ended in a dead end, yet something in the office changed.','Look at the door on the west wall.','Click the door while it stands open.']},
+{ok:()=>S.done.ar06,t:'2006: find the safe key record.',p:'ar06'},
+{ok:()=>S.done.cph06,t:'2006: decipher the custody note.',p:'cph06'},
+{ok:()=>S.done.au06,t:'2006: read the door log.',p:'au06'},
+{ok:()=>S.done.bk06,t:'2006: recover the missing log tail.',p:'bk06'},
+{ok:()=>S.f.keyFound,t:'Find the safe key.',h:['The decoded note names a hiding place and a time.','The place is the wall object that tells time. Its hands answer to the time you recovered.','Inspect the wall clock on the south wall, opposite the desk, and enter that time as four digits, hour then minute.']},
+{ok:()=>S.f.safeOpen,t:'Open the safe.',h:['A key opens something with a keyhole.','A glass safe case with a brass keyhole stands against the east wall of the records hall.','Select the key in your inventory, then use it on the safe case.']},
+{ok:()=>S.f.vault||S.f.back14,t:'Open the vault door: finish its quiz.',h:['The way home is barred.','The vault door is on the west wall of the records hall.','Click the vault door. The display holders and the lab books hold the answers.']},
+{ok:()=>S.f.back14,t:'Return to 2014 with the evidence.',h:['You have what you came for.','The glowing doorway on the west wall brought you here and leads home.','Click the glowing doorway.']},
+{ok:()=>S.done.unmask,t:'Name the intruder with the 2006 evidence.',p:'unmask'}];
+const stepNow=()=>STEPS.find(s=>!s.ok());
+function hint(){const s=stepNow();if(!s)return toast('All four missions are closed. The lockdown is lifted.',4200);
+ const list=s.p?PUZ.find(p=>p.id===s.p).hints:typeof s.h==='function'?s.h():s.h,k=s.t+(list[0]),n=Math.min(S.hl[k]||0,list.length-1);S.hl[k]=n+1;save();toast(`Hint ${n+1}/${list.length}: ${list[n]}`,7000)}
+
+/* ================= ITEMS, UI ================= */
+const REPORT=`AMAN · INCIDENT PRINTOUT 07
+Host: aman-ws07 (this workstation)
+Night of 12–13 November
+
+02:14  Monitoring noted repeated sign-in
+       failures. No alert was sent.
+03:17  Building lockdown requested.
+
+Sign-in events are recorded in the
+authentication log under the system
+log folder.
+
+Assigned: Y. Mansour, lead engineer.
+Status: ENGINEER NOT LOCATED.`;
+const custody=()=>`AMAN · CHAIN OF CUSTODY  AMN-07
+Item: incident record, case 07
+Sealed by Y.M. before the lockdown.
+
+SHA-256 of the original:
+${GOODHASH.match(/.{16}/g).join('\n')}
+
+If a copy does not match this, it is
+not what I wrote.`;
+const ITEMS={report:['📄','Incident printout',()=>REPORT],card:['💳','Access card'],usb:['💾','Evidence USB drive'],custody:['🧾','Custody form',custody],final:['📁','Recovered report',()=>CASES[GOOD]],key:['🗝','Safe key'],evid:['📜','2006 sealed file',()=>EVID],discs:['💿','Disc wallet']};
+let tt;function toast(t,ms=3200){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
+function ui(){const s=stepNow();$('#obj').textContent=s?'Mission '+Math.min(mis(),4)+' · '+s.t:'All missions complete. The lockdown is lifted.';
+ const inv=$('#inv');inv.innerHTML=S.inv.filter(k=>own(ITEMS,k)).map(k=>`<button data-k="${k}" title="${ITEMS[k][1]}" aria-label="${ITEMS[k][1]}" class="${S.sel===k?'sel':''}">${ITEMS[k][0]}</button>`).join('');
+ inv.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.sel=S.sel===k?null:k;ui();sfx('click');if(S.sel===k){if(ITEMS[k][2])doc(ITEMS[k][1],ITEMS[k][2]());else toast(ITEMS[k][1]+' selected. Click something in the room to use it.')}})}
+const give=k=>{if(!S.inv.includes(k))S.inv.push(k);sfx('take');save();ui()};
+const drop=k=>{S.inv=S.inv.filter(x=>x!==k);if(S.sel===k)S.sel=null};
+const mark=k=>{if(!S.f[k]){S.f[k]=1;save();ui()}};
+const elM=$('#m'),elPc=$('#pc'),elOs=$('#os'),elXh=$('#xh');
+const mOpen=()=>elM.classList.contains('on'),pcOpen=()=>elPc.classList.contains('on');
+let locked=false,mMouse=false;
+/* Notes that are only read keep the mouse captured (close with a click, E or Space), so turning never gets stuck.
+   Only screens with buttons to press (start, pause, cabinet lock, mission end) give the cursor back. */
+function modal(h,init,lock){const m=$('#m');locked=!!lock;mMouse=locked||/<button/.test(h);
+ m.innerHTML=`<div class="card" role="dialog">${lock?'':'<button class="x" aria-label="Close">✕</button>'}${h}${mMouse?'':'<p class="none">Click or press E to close</p>'}</div>`;m.classList.add('on');if(!lock)m.querySelector('.x').onclick=closeM;if(init)init(m.querySelector('.card'))}
+// Closing a note with a click is a user gesture, so the game can take the mouse back straight away.
+function closeM(){$('#m').classList.remove('on');locked=false;if(pcOpen())$('#cmd').focus();else grabMouse()}
+$('#m').addEventListener('pointerdown',e=>{if(e.target.id==='m'&&!locked)closeM()});
+const doc=(title,body,cls='')=>modal(`<h3>${esc(title)}</h3><div class="paper ${cls}">${esc(body)}</div>`);
+const info=(title,body)=>modal(`<h3>${esc(title)}</h3><p>${esc(body)}</p>`);
+function lockModal(title,code,intro,cb){const n=code.length,d=Array(n).fill(0);let open=false;
+ modal(`<h3>${title}</h3><p>${intro}</p><div class="wheels">${d.map((_,i)=>`<div class="w"><button data-i="${i}" data-d="1" aria-label="Wheel ${i+1} up">▲</button><b>0</b><button data-i="${i}" data-d="-1" aria-label="Wheel ${i+1} down">▼</button></div>`).join('')}</div>`,c=>{
+  c.querySelectorAll('.w button').forEach(b=>b.onclick=()=>{if(open)return;const i=+b.dataset.i;d[i]=(d[i]+ +b.dataset.d+10)%10;c.querySelectorAll('.w b')[i].textContent=d[i];sfx('click');
+   if(d.join('')===code){open=true;setTimeout(()=>{closeM();cb()},350)}})})}
+
+/* ================= NOTEBOOK ================= */
+function notebook(){const f=S.f,d=S.done;
+ const sec=(t,rows)=>`<h4>${t}</h4><ul>${rows.map(([on,txt])=>on?`<li>${esc(txt)}</li>`:'<li class="none">not yet established</li>').join('')}</ul>`;
+ modal('<h3>Investigation notebook</h3>'+
+ sec('Mission progress',[[1,`Overall: ${STEPS.filter(s=>s.ok()).length} of ${STEPS.length} stages, now in mission ${Math.min(mis(),4)}`],[d.restore,'Mission 2, Cryptography: unlocked'],[d.unseal,'Mission 3, Network Analysis: unlocked'],[d.brandt,'Mission 4, The Lost Year: unlocked'],[d.unmask,'All missions complete. Lockdown lifted.']])+
+ sec('Clues',[[f.sticky,'Monitor note: the password is who greets her each morning, then “our door”.'],[f.photo,'Photograph: a cat named Miso greets the engineer each morning.'],[f.door,'The door plate reads LAB 214.'],[f.note,'Her note: read only the end of the log, one line per stroke on the board.'],[f.board,'Whiteboard: tally strokes under “AFTER”.'],[f.cabLabel,'Cabinet label: the code is the time the false account first got in (HHMM).'],[f.clock,'The wall clock stopped at 03:02.']])+
+ sec('Documents',[[f.report,'Incident printout 07'],[f.roster,'Staff list'],[f.custody,'Custody form AMN-07'],[d.restore,'Recovered record, case 07']])+
+ sec('Usernames',[[f.roster,'Staff: y.mansour, k.reyes, o.brandt, svc_backup (service)'],[d.user,'SUSPICIOUS: svc_bakup (not on the staff list)'],[d.user,'o.brandt: session used to create svc_bakup']])+
+ sec('Suspicious addresses',[[d.failed,'203.0.113.66 (outside the office network)']])+
+ sec('Vulnerabilities identified',[[d.failed,'Password sign-in exposed to outside addresses, with no lock-out or alert'],[d.user,'A user could create a privileged look-alike account unchallenged']])+
+ sec('Completed investigations',PUZ.map(p=>[d[p.id],p.ok]))+
+ sec('Mission 2 · decoded and decrypted',[[d.b64,'Base64 string decodes to AMAN_SECRET (encoding, not encryption)'],[d.caesar,'Caesar shift 3: “WHERE I WENT IS WRITTEN DOWN”'],[f.diary,'Diary: she took the offline backup to the B1 archive'],[d.unseal,'recovery.key opened with AMAN_SECRET. A hash cannot be decrypted; a cipher can, with its key']])+sec('Mission 3 · network findings',[[d.flt,'Attacker 203.0.113.66: SSH logins from outside'],[d.port,'Outbound 10.20.0.7 to 203.0.113.66 port 4444, 48.2 MB at 02:56:11'],[d.time,'Transfer came one minute after svc_bakup emptied audit.log (02:55)'],[d.brandt,'Brandt’s desk (10.20.0.31) silent since 00:21: stolen session, not Brandt']])+sec('Mission 4 · vulnerabilities fixed',[[d.fixmon,'monitor.py: threshold lowered so the 02:14 burst alerts'],[d.fixaud,'audit.py: exact roster check flags look-alike accounts'],[d.lift,'Dead end: the release needs a file sealed in 2006']])+sec('Mission 4 · The Lost Year (2006)',[[d.ar06,'R-113: the safe key’s custody note is enciphered; shift = last digit of room 214'],[d.cph06,'Note: the key waits behind the clock, set to the last door opening'],[d.au06,'Door log cut at 19:06; real tail is in backup'],[d.bk06,'Backup tail: last door opening 21:40, badge B-0611'],[f.keyFound,'Key found behind the wall clock'],[f.safeOpen,'Safe opened: sealed 2006 file taken'],[d.unmask,'Intruder: d.karam (hidden account svc_bakup, address 203.0.113.66)']])+(d.restore?'<h4>Method</h4><p>Filter the log, read its tail, compare accounts against a known list, and accept a file only when its digest matches the one recorded beforehand.</p>':''))}
+
+/* ================= AUDIO (synthesised, optional) ================= */
+let ac=null,master=null,sndOn=false,creakT=0;
+function toggleSound(){try{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw 0;ac=new AC();master=ac.createGain();master.connect(ac.destination);
+   const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+   const noise=(freq,gain,type)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;s.loop=true;f.type=type;f.frequency.value=freq;g.gain.value=gain;s.connect(f);f.connect(g);g.connect(master);s.start()};
+   noise(220,.05,'lowpass');noise(1400,.006,'bandpass');
+   [[50,.025],[100.6,.012],[148,.005]].forEach(([fr,gn])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr;g.gain.value=gn;o.connect(g);g.connect(master);o.start()})}
+  sndOn=!sndOn;if(sndOn)ac.resume();master.gain.value=sndOn?1:0;clearInterval(creakT);if(sndOn)creakT=setInterval(()=>{if(Math.random()<.4)sfx('creak')},7000);
+  $('#snd').style.opacity=sndOn?1:.5}catch(e){toast('Sound is not available in this browser.')}}
+function sfx(n){if(!sndOn||!ac)return;const P={click:[[900,.03,.04,'square']],key:[[1600+Math.random()*500,.015,.025,'square']],take:[[520,.25,.08],[780,.25,.05,'sine',.08]],inspect:[[330,.18,.05,'triangle']],boot:[[220,.5,.07,'sine'],[440,.6,.05,'sine',.2],[660,.6,.04,'sine',.4]],run:[[700,.06,.04,'triangle']],err:[[140,.25,.09,'sawtooth']],ok:[[523,.18,.07],[784,.35,.07,'sine',.12]],creak:[[70+Math.random()*60,.7,.03,'triangle']]};
+ (P[n]||[]).forEach(([fr,dur,vol,type='sine',at=0])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur)})}
+
+/* ================= TERMINAL ================= */
+let booting=0,hi_=0,taskKey='';
+function print(text,cls='',keep=true){const d=document.createElement('div');d.className=cls;d.textContent=text;$('#out').appendChild(d);$('#out').scrollTop=1e9;if(keep){S.scr.push([text,cls]);if(S.scr.length>120)S.scr.splice(0,S.scr.length-120)}}
+const promptStr=()=>S.f.login?`${S.era===2006?'intern@aman-ws02':'analyst@aman-ws07'}:${S.cwd.replace(/^\/home\/aman(?=\/|$)/,'~')}$`:'password:';
+function termUI(){$('#ps').textContent=promptStr();const i=$('#cmd');i.type=S.f.login?'text':'password';
+ $('#stat').textContent=S.era===2006?'🖥 SECURITY TERMINAL · AMAN-WS02 · intern · 2006 archive':`AMAN-WS07 · ${S.f.login?'analyst':'locked'} · evidence drive: ${mounted()?'mounted':'none'}`;
+ const t=$('#task');const p=PUZ.find(p=>!S.done[p.id]);
+ const missing=p?p.needs.filter(n=>!has(n)):[];const key=!S.f.login?'login':!p?'done':p.id+missing.join();if(key===taskKey)return;taskKey=key;
+ if(!S.f.login){t.textContent='Session locked. Account: analyst';return}
+ if(!p){t.textContent='All missions complete. The terminal stays open for review.';return}
+ const need={report:'Read the incident printout in the room first.',usbIn:'Connect the evidence drive to this computer.',custody:'The original digest is needed. It is somewhere in the office.',in06:'Step through the unlocked LAB 214 door first.',back14:'Return to 2014 through the LAB 214 door, with the evidence.',safeOpen:'The sealed file is still locked away in the 2006 safe.',diary:'Her message points to something written down in this office. Find it first.'};
+ if(missing.length){t.textContent=need[missing[0]]||'Finish the previous line of inquiry.';return}
+ t.innerHTML=`<span>TASK</span><span>${esc(p.tpl[0])}</span><input id="blank" aria-label="Missing fragment" placeholder="______" autocapitalize="off" autocorrect="off" spellcheck="false"><span>${esc(p.tpl[1])}</span><button type="button" id="runb">Run</button><small>${esc(p.label)} Fill the blank, or type any command below.</small>`;
+ const b=$('#blank'),go=()=>{const v=b.value.trim();if(!v)return toast('The blank is still empty.');run(p.tpl[0]+v+p.tpl[1])};$('#runb').onclick=go;b.onkeydown=e=>{sfx('key');if(e.key==='Enter'){e.preventDefault();go()}}}
+function openPC(){$('#pc').classList.add('classic');$('#pcx').textContent='Leave desk ✕';S.sel=null;ui();$('#pc').classList.add('on');$('#toast').classList.remove('on');$('#out').textContent='';taskKey='';sfx('boot');
+ S.scr.forEach(([t,c])=>print(t,c,false));
+ if(!S.scr.length)print('AMAN research workstation 07\nevidence image: read-only\n\n"Someone entered the system using credentials that should never\nhave existed. The evidence is still here.\nFind it before the last access disappears."\n');
+ if(!S.f.login)print('login: analyst','',false);else if(!S.f.helped){S.f.helped=1;print('Type  help  for the available commands.')}
+ termUI();setTimeout(()=>$('#cmd').focus(),30)}
+function closePC(toRoom){$('#pc').classList.remove('on');save();ui();if(osOpen()&&!toRoom){renderOS();return}if(osOpen())closeOS();else grabMouse()}
+function run(line){
+ if(!S.f.login){if(line==='miso214'){S.f.login=1;sfx('ok');print('Access granted. Welcome, analyst.','ok');S.f.helped=1;print('Type  help  for commands. Files of interest are in /home/aman.');save();ui()}else{sfx('err');print('Login incorrect.','err',false)}termUI();return}
+ line=line.trim();if(!line)return;print(promptStr()+' '+line,'in');S.hist.push(line);if(S.hist.length>60)S.hist.shift();hi_=S.hist.length;
+ if(line==='clear'){S.scr=[];$('#out').textContent='';save();return}
+ if(line==='exit'){closePC();return}
+ let name='',res=null;
+ try{const tok=tokenize(line),stages=[[]];tok.forEach(t=>typeof t==='object'?stages.push([]):stages[stages.length-1].push(t));
+  if(stages.length>2)throw'only one pipe is supported';if(stages.some(s=>!s.length))throw'syntax error near |';
+  let stdin=null,first='';for(const st of stages){name=st[0];if(!own(CMD,name)||mis()<(MINM[name]||1))throw name+': command not found';res=CMD[name](st.slice(1),stdin);first=first||name;stdin={out:res.out,src:res.src||'',echo:res.echo}}
+  if(res.out)print(res.out);sfx('run')}
+ catch(e){if(typeof e!=='string'){console.error(e);e='terminal fault: '+e.message}print(e,'err');sfx('err');res=null}
+ if(res)judge(name,res);else{const p=attempted(name);if(p)print('» '+p.bad,'err')}
+ save();termUI()}
+function judge(name,res){
+ const solved=PUZ.find(p=>!S.done[p.id]&&p.test(name,res));
+ if(solved){const miss=solved.needs.filter(n=>!has(n));
+  if(miss.length){print('» Noted, but this cannot be entered as evidence yet. Work through the earlier steps first.','ok');return}
+  S.done[solved.id]=1;sfx('ok');print('» '+solved.ok,'ok');save();ui();
+  if(solved.id==='restore'){S.f.final=1;give('final');setTimeout(finish,1400)}else if(MEND[solved.id])setTimeout(()=>missionEnd(solved.id),1400);else toast('Notebook updated.');return}
+ const cur=attempted(name,res.script);if(cur&&!res.quiet)print('» '+cur.bad,'ok')}
+$('#line').addEventListener('submit',e=>{e.preventDefault();const i=$('#cmd'),v=i.value;i.value='';run(v)});
+$('#cmd').addEventListener('keydown',e=>{const i=e.target;sfx('key');if(!S.f.login)return;
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();hi_=Math.max(0,Math.min(S.hist.length,hi_+(e.key==='ArrowUp'?-1:1)));i.value=S.hist[hi_]||''}
+ if(e.key==='Tab'&&i.value){e.preventDefault();const m=i.value.match(/^(.*?)([^\s"']*)$/),w=m[2],cut=w.lastIndexOf('/')+1,dir=w.slice(0,cut),base=w.slice(cut),d=resolve(dir||'.');if(restricted(d))return;const c=children(d).filter(n=>n.startsWith(base));if(c.length===1)i.value=m[1]+dir+c[0];else if(c.length)print(c.join('   '),'',false)}});
+$('#pcx').onclick=()=>closePC();
+
+/* ================= ROOM INTERACTIONS ================= */
+const NAMES={pc:'Workstation',mon2:'Secondary monitor',report:'Clipboard with printout',note:'Handwritten note',sticky:'Sticky note',lamp:'Desk lamp',sticks:'Blank USB sticks',chair:'Office chair',
+ stor:'Storage cabinet',books:'Bookshelf',bkf:'Digital forensics handbook',bkc:'Cipher reference',rack:'Server rack',cab:'Filing cabinet',boxes:'Evidence boxes',
+ board:'Whiteboard',door:'Door',card:'Access card',photo:'Photograph',roster:'Staff list',clock:'Wall clock',diary:'Desk drawer',safe:'Safe case',vault:'Vault door',hchair:'Chair',x_cpu:'Display holder: processor',x_bd:'Display holder: optical disc',x_hd:'Display holder: disc player',x_msg:'Display holder: messaging',tower:'Computer tower'};
+let room={sync(){},};
+const pwKey=()=>S.era===2006?'pw06':'pw14',powered=()=>true;
+function powerOn(){if(S.era!==2006)return info('Computer tower','The workstation tower. It has a CD drive.');if(powered())return toast('The computer is already running.');S.f[pwKey()]=1;save();sfx('boot');room.sync();ui();toast(room.seated()?'Fans spin up. The screen wakes. Click the monitor.':'Fans spin up and the screen wakes. Pull up the chair and sit down.',4500)}
+/* Archive media: background material only. Nothing here is needed to solve a mission. */
+const DISCS={
+ d1:['CD-R · EVIDENCE HANDLING · 2013',`AMAN · EVIDENCE MEDIA CARD (2013)
+
+1. Never work on the original. Copy it.
+2. Hash the copy as soon as it is made.
+3. Keep the hash apart from the media.
+4. Write once: CD-R, not CD-RW.
+5. Keep discs from heat and damp.
+6. Keep floppies and tapes from magnets.
+7. Log every hand that holds the item.`],
+ d2:['CD-R · LOG READING · TRAINING',`AMAN · ANALYST TRAINING, SLIDE NOTES
+
+A log line says WHEN, WHICH ACCOUNT
+and FROM WHERE. It does not say whose
+hands were on the keys.
+
+Before you name a person, ask:
+- Was their own machine active?
+- Did the sign-in come from inside?
+- What happened just before and after?`],
+ d3:['DVD-R · BOX INDEX · 2013',`EVIDENCE BOXES · INDEX
+
+CD-R, DVD-R  readable on this tower
+3.5in floppy no drive fitted
+MiniDV tape  no player in this lab
+
+Items without a reader stay in the box.
+Do not guess what is on them.`]};
+let discOpen='d1';
+const cdApp=()=>!S.f.cdIn?'<p class="none">The tray is empty.</p>':'<p>Disc archive, mounted read-only. Click a disc.</p>'+Object.entries(DISCS).map(([k,v])=>`<div class="ln${k===discOpen?' on':''}" data-act="disc" data-v="${k}">💿 ${esc(v[0])}</div>`).join('')+`<pre>${esc(DISCS[discOpen][1])}</pre>`;
+function discModal(){modal(`<h3>Disc archive</h3>${Object.entries(DISCS).map(([k,v])=>`<button data-disc="${k}">💿 ${esc(v[0])}</button> `).join('')}<div class="paper">${esc(DISCS[discOpen][1])}</div>`,c=>c.querySelectorAll('[data-disc]').forEach(b=>b.onclick=()=>{discOpen=b.dataset.disc;sfx('click');discModal()}))}
+function boxModal(){const took=S.f.discs;modal(`<h3>Evidence boxes</h3><p>Old case files, sealed and dated before this year. The tape was unbroken: nothing here was touched that night. You have broken one seal and logged it.</p><ul><li>💿 Disc wallet: two CD-R, one DVD-R${took?' (taken)':''}</li><li>💾 A 3.5-inch floppy, label faded. No drive for it here.</li><li>📼 A MiniDV tape in its case. No player in this lab.</li><li>🗂 Paper folders, tied with cord.</li></ul>${took?'<p class="none">The rest stays where it is.</p>':'<button id="tk">Take the disc wallet</button>'}`,c=>{const b=c.querySelector('#tk');if(b)b.onclick=()=>{closeM();mark('discs');give('discs');room.sync();toast('Disc wallet taken. The computer tower has a CD drive.',4500)}})}
+const QUIZ=[
+['Which exhibit puts two processing cores in one chip?',['Core Duo processor','HD DVD player','Blu-ray disc'],0],
+['Which disc format was the rival of HD DVD?',['MiniDV','Blu-ray','Floppy disk'],1],
+['Where was the first HD DVD player released?',['France','Japan','Tunisia'],1],
+['What does a matching SHA-256 digest show?',['Who wrote the file','The file can be decrypted','The content is unchanged'],2],
+['A log shows an account signing in. What does that prove?',['Which account acted, not whose hands','The owner is guilty','Nothing was changed'],0]];
+function quiz(n=0,msg=''){if(S.f.vault)return;if(n>=QUIZ.length){mark('vault');closeM();sfx('ok');room.sync();return toast('The bolts draw back. The vault door swings open.',5000)}
+ const [q,a,ok]=QUIZ[n];modal(`<h3>Vault lock · ${n+1} of ${QUIZ.length}</h3><p>${q}</p>${a.map((t,i)=>`<p><button data-q="${i}">${t}</button></p>`).join('')}<p class="none">${msg||'The answers are in this hall and in what you have read.'}</p>`,c=>c.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(+b.dataset.q===ok){sfx('click');quiz(n+1)}else{sfx('err');quiz(n,'The lock does not move. Try again.')}}))}
+function use(id){const sel=S.sel;sfx('inspect');
+ const wrong=()=>toast(`The ${ITEMS[sel][1].toLowerCase()} does nothing here.`);
+ if(sel&&!ITEMS[sel][2]&&!((sel==='card'&&id==='stor')||(sel==='usb'&&id==='pc')||(sel==='key'&&id==='safe')||(sel==='discs'&&id==='tower')))return wrong();
+ switch(id){
+ case'pc':if(sel==='usb'&&S.era!==2006){drop('usb');mark('usbIn');S.scr.push(['[kernel] evidence drive mounted at '+RDIR,'ok']);save();room.sync();toast('Drive connected. A recovered folder is now available in the Security Terminal.')}
+  return openPC();
+ case'mon2':return doc('Secondary monitor',`SYSTEM WARNINGS\n\n${S.done.unmask?'[i] lockdown lifted':'[!] LOCKDOWN ACTIVE since 03:17'}\n[!] audit.log: 0 bytes\n[!] ${S.done.restore?'case07.rec: recovered copy verified':'case07.rec: missing'}\n[i] Lead engineer badge: no exit recorded`);
+ case'report':if(S.f.report)return toast('The clipboard is empty. The printout is in your inventory.');mark('report');give('report');room.sync();return doc('Incident printout',REPORT);
+ case'sticky':mark('sticky');return doc('Sticky note on the monitor','analyst login:\nwho greets me every morning\n(all lowercase)\n+ our door.\n\nNo spaces. (Change this! — Y.)','hand');
+ case'note':mark('note');return doc('Handwritten note','Don’t read the whole log.\nThe end is what matters:\none line for each stroke\non my board.\n\n— Y.','hand');
+ case'lamp':return info('Desk lamp','Still warm. Someone, or the timer, switched it on recently.');
+ case'sticks':return info('Blank USB sticks','New, still sealed. None of them holds anything. The evidence drive would be labelled.');
+ case'tower':if(S.era!==2006&&sel==='discs'){drop('discs');mark('cdIn');save();ui();sfx('take');return discModal()}if(S.f.cdIn&&S.era!==2006)return discModal();return powerOn();
+ case'chair':return info('Office chair','Pushed back hard, and left at an angle. Whoever sat here stood up in a hurry.');
+ case'hchair':return info('Chair','The intern’s chair, pushed in.');
+ case'photo':mark('photo');return doc('Photograph','A grey cat asleep across a keyboard.\n\nOn the back:\n"Miso. First to say good morning,\nevery single day."','hand');
+ case'door':if(S.done.unmask&&S.era!==2006)return info('The door','The lockdown has lifted. LAB 214 stands open onto the lit corridor. You are free to leave, or to look around once more.');if(S.done.lift){if(S.era===2006){if(!S.f.vault)return info('The passage','A vault door bars the way. Finish its quiz first.');if(!S.f.safeOpen)return info('The passage','The way home is faint and cold. It will not carry you back empty-handed: something in this room belongs to 2014.');return travel(2014)}if(S.f.in06)return info('The passage','The passage has closed. The corridor beyond is only a corridor.');return travel(2006)}mark('door');return info('The door','Sealed by the lockdown. The brass plate reads LAB 214.');
+ case'roster':mark('roster');return doc('Staff list',`AMAN · LAB 214 · AUTHORISED ACCOUNTS\n\ny.mansour    lead security engineer\nk.reyes      analyst\no.brandt     systems administrator\nsvc_backup   nightly backup (service)\n\nNo other accounts are authorised.`);
+ case'board':mark('board');return modal('<h3>Whiteboard</h3><div class="paper">internet ── [firewall] ── 10.20.0.0/24\n                           ├─ .7   aman-ws07\n                           ├─ .12  YM\n                           ├─ .23  KR\n                           └─ .31  OB\n\nport 22 open to outside?? FIX\n\nAFTER:  <s>||||</s>  |||\n\nwho made the account?</div><p>A struck-through group stands for five.</p>');
+ case'card':if(S.f.card)return toast('An empty hook.');mark('card');give('card');room.sync();return info('Access card','A badge on a lanyard, left on the hook by the door. It reads: AMAN · EVIDENCE STORE.');
+ case'stor':if(S.f.stor)return info('Storage cabinet','Open. Only cable ties and empty evidence bags remain.');
+  if(sel==='card'){mark('stor');drop('card');give('usb');room.sync();return info('Storage cabinet','The reader turns green. Inside is one USB drive, tagged: EVIDENCE · CASE 07 · do not write.')}
+  return info('Storage cabinet','Locked. A card reader beside the handle shows a small red light.');
+ case'cab':if(S.f.custody)return info('Filing cabinet','The top drawer is open. You already took the custody form.');mark('cabLabel');
+  return lockModal('Filing cabinet','0247','A label reads: <i>“The minute the false account first got in. HH MM.”</i>',()=>{mark('custody');give('custody');room.sync();sfx('ok');doc('Custody form',custody())});
+ case'diary':if(S.f.diary)return doc('Diary page',DIARY,'hand');if(mis()<2||!S.done.caesar)return info('Desk drawer','A small drawer with a brass lock, shut tight. Nothing you have read so far says to open it.');mark('diary');room.sync();sfx('ok');return doc('Diary page',DIARY,'hand');
+ case'vault':if(S.f.vault)return toast('The vault door stands open.');return quiz();
+ case'x_cpu':return info('Dual-core processor','Intel introduced its Core Duo processors in January 2006: two processing cores in one chip.');
+ case'x_bd':return info('Blu-ray disc','Blu-ray was shown at the CES exhibition in January 2006, a high-capacity successor to the DVD.');
+ case'x_hd':return info('HD DVD player','Toshiba released the first HD DVD player in Japan on 31 March 2006. HD DVD and Blu-ray were rival formats.');
+ case'x_msg':return info('Short messages','In March 2006 the first message was posted on the service that became Twitter.');
+ case'safe':if(S.era!==2006)return;if(S.f.safeOpen)return doc('2006 sealed file',EVID);if(sel==='key'){drop('key');mark('safeOpen');give('evid');room.sync();sfx('ok');return doc('Inside the safe case',EVID)}return info('Safe case','Locked. A brass-rimmed keyhole under the glass. Whatever opens it is hidden somewhere in this room.');
+ case'clock':if(S.era===2006){if(S.f.keyFound)return info('Wall clock','The panel behind the face is open and empty.');if(!S.done.cph06)return info('Wall clock','A working clock, a little slow. Its face is held by a brass screw.');if(!S.done.bk06)return info('Wall clock','The hands can be set. You do not know the right time yet: the door log you read was cut short.');return lockModal('Wall clock','2140','The note points here: <i>set the hands to the last door opening.</i> Enter HH MM.',()=>{mark('keyFound');give('key');sfx('ok');info('Wall clock','A panel clicks open behind the face. A small brass key drops into your hand.')})}mark('clock');return info('Wall clock','Stopped at 03:02.');
+ case'rack':return doc('Server rack labels','U12  aman-fw01    firewall\nU10  aman-ws07    10.20.0.7\nU08  aman-db01    database\nU06  aman-bkp01   backup target\n\nSticker: "Lockdown cuts the uplink.\nLocal disks keep running."');
+ case'boxes':mark('boxOpen');room.sync();return boxModal();
+ case'books':return info('Bookshelf','Network defence, secure coding, incident response. Two spines are more worn than the rest.');
+ case'bkf':return doc('Digital forensics handbook','"Work on a copy. Record a hash of the\noriginal before anything else. A matching\nSHA-256 shows the content is unchanged.\nA hash cannot be turned back into the file:\nit is a fingerprint, not a lock."\n\nPencilled in the margin: "A log tells you\nwhich account acted, not whose hands."');
+ case'bkc':return doc('Cipher reference','"Base64 is an encoding: anyone can reverse\nit, and it protects nothing. A Caesar cipher\nshifts each letter a fixed number of places."\n\nA hash (SHA-256) is different again: it has no\nkey and cannot be decrypted, only compared.\n\nA bookmark sits at this page.');
+ }}
+
+/* ================= STORY SCREENS ================= */
+function finish(){closeM();modal(`<h3>Mission 1 complete · Digital Forensics</h3><p>The genuine record is verified. <b>svc_bakup</b> was created through Brandt’s session from an outside address, and the engineer was at the console while it was still signed in.</p><p>Her report ends in a string that is not locked, only dressed.</p><p><b>Mission 2 · Cryptography is unlocked.</b> The terminal has new commands.</p><button id="a">Read the report</button> <button id="b">Keep exploring</button>`,c=>{c.querySelector('#a').onclick=()=>doc('Recovered report',CASES[GOOD]);c.querySelector('#b').onclick=()=>{closeM();closePC(true)}})}
+const LEARN='<ul><li>Forensics: filter logs, accept a file only when its digest matches.</li><li>Cryptography: encoding hides nothing, a cipher needs its key, a hash is never decrypted.</li><li>Networks: exposed SSH, odd outbound ports and timing reveal exfiltration.</li><li>Secure coding: thresholds and exact checks make a monitor and an audit work.</li><li>Old records and backups can hold the key to a new incident.</li></ul>';
+const MEND={unseal:['Mission 2 complete · Cryptography','The secret was only dressed in Base64, the message only shifted by Caesar, and the key needed a passphrase. The note says something left the building: <b>Mission 3 · Network Analysis</b> is unlocked.'],brandt:['Mission 3 complete · Network Analysis','An outside address guessed its way in over SSH, created a look-alike account, wiped the record and pushed 48 MB out through port 4444, while Brandt’s own desk had been silent for hours. <b>Mission 4 · The Lost Year</b> is unlocked. First fix the scripts in /scripts that caught none of it.'],lift:['Dead end · 2014','Every route ends at the same line: release needs a file signed in 2006, and no 2014 record names the intruder. Then the lights sag, and the LAB 214 door unlocks with a heavy click. Behind it is not the corridor. <b>Step through the door.</b>'],unmask:['The last access · case closed','The sealed file named him: d.karam, dismissed in 2006 after hiding the account svc_bakup, who logged in from 203.0.113.66. Eight years later he guessed Brandt’s password and reused his own trick. Y. Mansour, once the intern who sealed that file, kept it for this night. The lockdown lifts and she is found in the B1 archive with the offline backup. Brandt did nothing wrong.']};
+const osOpen=()=>elOs.classList.contains('on');
+function closeOS(){if(pcOpen())$('#pc').classList.remove('on');$('#os').classList.remove('on');$('#sm6').style.display='none';$('#boot6').classList.remove('on');clearTimeout(bootT6);save();ui();grabMouse()}
+const booted6={};let bootT6=0;
+const APPS=()=>S.era===2006?A6:A14;
+function osDesk(){const A=APPS(),lk=k=>k==='term'&&S.era!==2006&&!S.f.login;
+ $('#ic6').innerHTML=S.era!==2006&&!S.f.login?'':Object.entries(A).map(([k,a])=>`<div class="ic${k==='help'?' hp':''}${lk(k)?' lk':''}" data-act="icon" data-v="${k}"><i>${a[0]}</i><span>${a[1]}</span></div>`).join('');
+ $('#sm6').innerHTML=Object.entries(A).map(([k,a])=>`<div data-act="open" data-v="${k}">${a[0]} ${a[1]}</div>`).join('')+'<div data-act="close">⏻ Leave desk</div>';
+ const lg=$('#logon6');if(S.era!==2006&&!S.f.login){lg.classList.add('on');lg.innerHTML=`<div class="w6 act"><div class="tb6"><span>🔑 Welcome to AMAN-OS</span></div><div class="bd6"><p>Type a password to log on to <b>AMAN-WS07</b>.</p><label>User name<input value="analyst" disabled></label><label>Password<input id="pw6" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p id="pwm" class="hot"></p><button data-act="logon">OK</button> <button data-act="close">Cancel</button> <button data-act="hint">💡 Hint</button></div></div>`;setTimeout(()=>{const i=$('#pw6');if(i){i.focus();i.onkeydown=e=>{sfx('key');if(e.key==='Enter'){e.preventDefault();osAct.logon()}}}},40)}else{lg.classList.remove('on');lg.innerHTML=''}}
+function openOS(){$('#osstand').style.display=room.seated&&room.seated()?'':'none';S.sel=null;ui();$('#toast').classList.remove('on');$('#os').classList.add('on');osDesk();
+ const ready=()=>{if(S.era===2006||S.f.login){if(!Object.keys(OW).length)w6open('help');else renderOS()}else renderOS()};
+ if(booted6[S.era]){ready();return}booted6[S.era]=1;
+ const b=$('#boot6'),L=S.era===2006?['AMAN BIOS v1.20  (C) 2001','CPU: Pentium III 866 MHz   MEMORY TEST: 262144K OK','Detecting drives... C: ARCHIVE06','Keyboard ... OK   Mouse ... OK','Starting AMAN-OS 98...']:['AMAN-BIOS v4.06  (C) AMAN Lab','CPU: 8 cores   MEMORY TEST: 32768 MB OK','Detecting drives... C: WS07   D: EVIDENCE (read-only)','WARNING: real-time clock stopped at 03:02','Network: uplink DOWN (building lockdown)','Starting AMAN-OS 98...'];
+ b.textContent='';b.classList.add('on');$('#scr6').classList.remove('fl');void $('#scr6').offsetWidth;$('#scr6').classList.add('fl');sfx('boot');let n=0;
+ const done=()=>{clearTimeout(bootT6);if(!b.classList.contains('on'))return;b.classList.remove('on');sfx('ok');ready()};b.onclick=done;
+ const step=()=>{if(!osOpen())return;if(n<L.length){b.textContent+=L[n++]+'\n';sfx('key');bootT6=setTimeout(step,330)}else{b.textContent+='\n[████████████████████] LOADING';bootT6=setTimeout(done,600)}};step()}
+function solve06(id){if(S.done[id])return;S.done[id]=1;sfx('ok');save();ui();toast(PUZ.find(x=>x.id===id).ok,6500);renderOS()}
+let osFile='records.txt',osSh=0,osDec='',OW={},Z6=10,FO6=null;
+const A6={help:['❓','WHAT TO DO?',()=>{const d=S.done,f=S.f,st=[['Read the archive records',d.ar06],['Decipher the custody note',d.cph06],['Read the door log',d.au06],['Recover the missing log tail',d.bk06],['Find the safe key',f.keyFound],['Open the safe',f.safeOpen],['Finish the vault quiz',f.vault],['Return to 2014 with the evidence',f.back14]],n=stepNow();return`<p><b>Next: ${n?esc(n.t):'all done'}</b></p><p><button data-act="hint">💡 Hint</button> <small>Each press is a closer hint.</small></p>`+st.map(x=>(x[1]?'☑ ':'☐ ')+esc(x[0])).join('<br>')+'<p><small>Double-click an icon to open it. Each program gives clues for the next.</small></p>'}],
+ arc:['📁','ARCHIVE EXPLORER',()=>{const A='/archive06/',fl={Records:['records.txt','note.enc'],Backup:['README.txt','auth.tail.b64']},inB=/^(README|auth\.tail)/.test(osFile),t=F06[A+(inB?'backup/':'')+osFile];let h='<div class="osr"><div class="osl">'+Object.entries(fl).map(([k,a])=>`<b>📁 ${k}</b>`+a.map(n=>`<div class="ln${n===osFile?' on':''}" data-act="file" data-v="${n}">📄 ${n}</div>`).join('')).join('')+'</div><div class="osp">';
+  if(osFile==='records.txt')h+=t.split('\n').map((l,i)=>i?`<div class="ln" data-act="rec" data-v="${esc(l.slice(0,5))}">${esc(l)}</div>`:`<b>${esc(l)}</b>`).join('')+'<p class="none">Click a record to inspect it.</p>';
+  else{h+=`<pre>${esc(t)}</pre>`;if(osFile==='auth.tail.b64')h+=`<button data-act="dec">Decode Base64</button><pre>${esc(osDec)}</pre>`}return h+'</div></div>'}],
+ cph:['🎡','CIPHER LAB',()=>{const e=F06['/archive06/note.enc'];if(!S.done.ar06)return'<p>No enciphered note on file yet. Read the archive records first.</p>';if(!S.done.cph06&&osSh===4)setTimeout(()=>solve06('cph06'),0);return`<p>Custody note, enciphered:</p><pre>${esc(e)}</pre><p><button data-act="shift" data-v="-1">◀</button> shift <b>${osSh}</b> <button data-act="shift" data-v="1">▶</button></p><pre>${esc(e.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65-osSh+26)%26+65)))}</pre>`}],
+ log:['📋','AUTHENTICATION LOGS',()=>'<p>Door 214 log, 1 June 2006. Click an entry.</p>'+F06['/archive06/auth06.log'].split('\n').map(l=>`<div class="ln" data-act="logl" data-v="${/cut/.test(l)?'cut':l.slice(11,16)}">${esc(l)}</div>`).join('')],
+ term:['🖥','SECURITY TERMINAL',()=>''],
+ bin:['🗑','RECYCLE BIN',()=>'<div class="pane">🗎 old_badges.xls<br><small>deleted 2006-05-29 by d.karam. “Badge list before the cleanup.”</small></div>'],
+ set:['⚙','SETTINGS',()=>SETP()],
+ about:['ℹ','ABOUT',()=>'<h3>AMAN-OS 98</h3><p>Workstation WS-02, archive desk, June 2006.</p><p><small>A fictional training scenario for the AMAN Technologies Cyber Escape Challenge.</small></p>']};
+const SETP=()=>`<p><button data-act="sound">Sound: ${sndOn?'ON':'OFF'}</button></p><p><button data-act="nb">📓 Open notebook</button></p><p><button data-act="restart">Restart investigation…</button></p><small>Progress saves automatically.</small>`;
+const docs=()=>S.inv.filter(k=>own(ITEMS,k)&&ITEMS[k][2]);
+const A14={help:['❓','WHAT TO DO?',()=>{const n=stepNow();return`<p><b>Next: ${n?esc(n.t):'all done'}</b></p><p><button data-act="hint">💡 Hint</button> <small>Each press is a closer hint.</small></p>${missionList()}<p><small>Double-click an icon to open it. The Security Terminal is where the investigation happens; the room holds the clues.</small></p>`}],
+ term:['🖥','SECURITY TERMINAL',()=>''],
+ evid:['📂','EVIDENCE',()=>docs().length?'<p>Documents you have collected. Click one to read it.</p>'+docs().map(k=>`<div class="ln" data-act="doc" data-v="${k}">${ITEMS[k][0]} ${esc(ITEMS[k][1])}</div>`).join(''):'<p class="none">No documents yet. Look around the office.</p>'],
+ nb:['📓','NOTEBOOK',()=>'<p>Your investigation notebook records every clue and finding.</p><p><button data-act="nb">Open notebook</button></p>'],
+ cd:['💿','CD DRIVE',cdApp],
+ bin:['🗑','RECYCLE BIN',()=>`<div class="pane">🗎 case07.rec<br><small>deleted Nov 13 02:49 by svc_bakup. Restore failed: the file was overwritten.</small></div><p><small>${mounted()?'Carved copies are on the evidence drive: /home/aman/recovered':'Deleted files can sometimes be carved from an evidence drive.'}</small></p>`],
+ set:['⚙','SETTINGS',()=>SETP()],
+ about:['ℹ','ABOUT',()=>'<h3>AMAN-OS 98</h3><p>Workstation WS-07, LAB 214, AMAN security research.</p><p><small>A fictional training scenario for the AMAN Technologies Cyber Escape Challenge. It describes no real incident.</small></p>']};
+const osAct={disc:v=>{if(own(DISCS,v))discOpen=v},file:v=>{osFile=v;osDec=''},shift:v=>{osSh=(osSh+ +v+26)%26},hint:()=>hint(),
+ rec:v=>{if(v==='R-113')solve06('ar06');else toast('A routine entry. Nothing about the key here.')},
+ logl:v=>{if(!S.done.cph06)return toast('Nothing in the logs matters yet. Decipher the custody note first.');if(v==='cut'||v==='19:05')solve06('au06');else toast('An ordinary entry.')},
+ dec:()=>{if(!S.done.au06)return toast('Nothing points at this tape yet. Read the door log first.');osDec=atob(F06['/archive06/backup/auth.tail.b64'].replace(/\s/g,''));solve06('bk06')},
+ logon:()=>{const i=$('#pw6');if(!i)return;if(i.value==='miso214'){S.f.login=1;S.f.helped=1;S.scr.push(['Access granted. Welcome, analyst.','ok']);sfx('ok');save();ui();osDesk();w6open('help')}else{sfx('err');i.value='';$('#pwm').textContent='The password is incorrect. Try again.';const w=$('#logon6 .w6');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');i.focus()}},
+ doc:v=>{if(own(ITEMS,v)&&ITEMS[v][2])doc(ITEMS[v][1],ITEMS[v][2]())},nb:()=>notebook(),sound:()=>toggleSound(),
+ restart:()=>modal('<h3>Start again?</h3><p>This erases your AMAN progress.</p><button id="y">Erase and restart</button> <button id="n">Cancel</button>',k=>{k.querySelector('#y').onclick=restart;k.querySelector('#n').onclick=closeM}),
+ close:()=>closeOS(),start:()=>{const m=$('#sm6');m.style.display=m.style.display==='block'?'none':'block'},open:v=>w6open(v),
+ icon:v=>{document.querySelectorAll('.ic').forEach(x=>x.classList.toggle('sel',x.dataset.v===v));if(matchMedia('(pointer:coarse)').matches)w6open(v)},
+ task:v=>{const w=OW[v];if(w.classList.contains('min')){w.classList.remove('min');w6foc(v)}else if(FO6===v){w.classList.add('min');FO6=null;w6tasks()}else w6foc(v)}};
+function w6open(id){$('#sm6').style.display='none';const A=APPS();if(!own(A,id))return;if(id==='term'){if(S.era!==2006&&!S.f.login){sfx('err');return toast('Log on first.')}return openPC()}if(OW[id]){OW[id].classList.remove('min');w6foc(id);return renderOS()}
+ const a=A[id],n=Object.keys(OW).length,w=document.createElement('div');w.className='w6';w.dataset.id=id;w.style.cssText=`left:${110+n*24}px;top:${14+n*20}px;width:${id==='arc'?470:400}px;height:${id==='arc'?310:290}px`;
+ w.innerHTML=`<div class="tb6"><span>${a[0]} ${a[1]}</span><b data-w="m">_</b><b data-w="x">□</b><b data-w="c">×</b></div><div class="bd6"></div>`;$('#wins').append(w);OW[id]=w;
+ const tb=w.firstChild;tb.onpointerdown=e=>{if(e.target.tagName==='B'||w.classList.contains('max'))return;const r=$('#scr6').getBoundingClientRect(),sx=e.clientX-w.offsetLeft,sy=e.clientY-w.offsetTop;tb.setPointerCapture(e.pointerId);tb.onpointermove=m=>{w.style.left=Math.max(0,Math.min(m.clientX-sx,r.width-60))+'px';w.style.top=Math.max(0,Math.min(m.clientY-sy,r.height-90))+'px'};tb.onpointerup=()=>{tb.onpointermove=null}};
+ w.addEventListener('pointerdown',()=>w6foc(id),true);w6foc(id);renderOS()}
+function w6foc(id){FO6=id;OW[id].style.zIndex=++Z6;for(const k in OW)OW[k].classList.toggle('act',k===id);w6tasks()}
+function w6tasks(){$('#tk6').innerHTML=Object.keys(OW).map(k=>`<button data-act="task" data-v="${k}"${k===FO6&&!OW[k].classList.contains('min')?' class="sel"':''}>${APPS()[k][0]} ${APPS()[k][1].slice(0,9)}</button>`).join('')}
+function renderOS(){const A=APPS();for(const k in OW)if(own(A,k))OW[k].querySelector('.bd6').innerHTML=A[k][2]();w6tasks();$('#clk6').textContent=S.era===2006?'1 Jun 2006':'13 Nov 03:02';$('#usb6').textContent=S.era!==2006&&mounted()?'💾 ':''}
+$('#os').addEventListener('click',e=>{const c=e.target.closest('[data-w]');if(c){const w=c.closest('.w6'),id=w.dataset.id,k=c.dataset.w;if(k==='c'){w.remove();delete OW[id];if(FO6===id)FO6=null}else if(k==='m'){w.classList.add('min');FO6=null}else w.classList.toggle('max');w6tasks();return}
+ const t=e.target.closest('[data-act]');if(!e.target.closest('#sm6')&&!(t&&t.dataset.act==='start'))$('#sm6').style.display='none';if(!t)return;sfx('click');osAct[t.dataset.act](t.dataset.v);if(osOpen())renderOS()});
+$('#osx').onclick=()=>closeOS();
+$('#osstand').onclick=()=>{closeOS();if(room.stand)room.stand()};
+$('#stand').onclick=()=>{if(room.stand)room.stand();$('#stand').classList.remove('on');grabMouse()};
+$('#ic6').addEventListener('dblclick',e=>{const t=e.target.closest('.ic');if(t)w6open(t.dataset.v)});
+function travel(to){if(trav)return;trav=1;S.sel=null;ui();const tv=$('#tv'),from=S.era,ys=[];for(let y=from;y!==to;y+=to>from?1:-1)ys.push(y);ys.push(to);tv.className='on';sfx('boot');let i=0;
+ const iv=setInterval(()=>{tv.innerHTML='<div class="yr">'+ys[i]+'</div><small>'+(to<from?'the passage pulls you backward':'the passage lets you go')+'</small>';sfx('creak');
+  if(i===ys.length>>1){if(room.stand)room.stand();S.era=to;S.cwd=to===2006?'/archive06':'/home/aman';$('#wins').innerHTML='';OW={};FO6=null;S.pos=to===2006?[0,3]:[0,0];yawT=0;S.f[to===2006?'in06':'back14']=1;S.scr.push([to===2006?'[kernel] clock set to 2006-06-02. Old archive mounted at /archive06':'[kernel] clock set to 2014-11-13. Back on the night of the breach','ok']);save();room.sync(true)}
+  if(++i>=ys.length){clearInterval(iv);setTimeout(()=>{tv.className='';trav=0;ui();toast(to===2006?'June 2006. Lab 214, back when it was AMAN’s records hall.':'2014 again, the sealed file still in your hands.',5000)},600)}},to<from?380:220)}
+function missionEnd(id){closeM();if(id==='lift'||id==='unmask')room.sync();const e=MEND[id];modal(`<h3>${e[0]}</h3><p>${e[1]}</p>${id==='unmask'?LEARN:''}<button id="k">Keep exploring</button>`,c=>{c.querySelector('#k').onclick=()=>{closeM();closePC(true)}})}
+function title(){const cont=!!S.f.intro;
+ modal(`<h3>AMAN · Last Access</h3><p>An abandoned research office. The lead engineer is missing, records have been altered, and you have temporary access.</p><p><i>“Someone entered the system using credentials that should never have existed. The evidence is still here. Find it before the last access disappears.”</i></p><p>Move the mouse to look around and walk with W A S D (Z Q S D on a French keyboard). Aim the dot in the middle at something and click or press E to inspect it. Keys 1–5 pick inventory items. Esc frees the mouse.</p>${cont?'<button id="c1">Continue</button> <button id="c2">New investigation</button>':'<button id="c1">Begin</button>'}`,c=>{
+  c.querySelector('#c1').onclick=()=>{S.f.intro=1;save();closeM()};
+  if(cont)c.querySelector('#c2').onclick=()=>modal('<h3>Start again?</h3><p>This erases your AMAN progress.</p><button id="y">Erase and restart</button> <button id="n">Back</button>',k=>{k.querySelector('#y').onclick=restart;k.querySelector('#n').onclick=title},true)},true)}
+function exitGame(){save();closeM();closePC(true);window.dispatchEvent(new CustomEvent('cyberescape:exit'));if(window.CyberEscape&&window.CyberEscape.onExit)window.CyberEscape.onExit();else title()}
+function pause(){modal('<h3>Paused</h3>'+missionList()+'<button id="r1">Resume</button> <button id="r2">Restart</button> <button id="r3">Exit</button>',c=>{c.querySelector('#r1').onclick=closeM;c.querySelector('#r2').onclick=()=>modal('<h3>Restart?</h3><p>This erases your AMAN progress.</p><button id="y">Erase and restart</button> <button id="n">Cancel</button>',k=>{k.querySelector('#y').onclick=restart;k.querySelector('#n').onclick=closeM});c.querySelector('#r3').onclick=exitGame})}
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{try{if(navigator.keyboard&&navigator.keyboard.lock){if(document.fullscreenElement)navigator.keyboard.lock(['Escape']).catch(()=>{});else navigator.keyboard.unlock()}}catch(e){}});
+$('#hint').onclick=hint;$('#snd').onclick=toggleSound;$('#snd').style.opacity=.5;$('#pz').onclick=pause;$('#nb').onclick=notebook;
+
+/* ================= SCENE ================= */
+/* Free movement with mouse-look: yawT/pitchT are where the camera is heading. */
+let yawT=S.yaw;
+let hover=()=>{},interact=()=>{},grabMouse=()=>{},free=false,trav=0,lostAt=0,escGame=()=>pause();
+/* Physical key codes, so ZQSD works on AZERTY keyboards without any extra mapping. */
+const held=new Set(),MOVE_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+addEventListener('keydown',e=>{
+ if(e.key==='F11'){e.preventDefault();toast('Use the ⛶ button for fullscreen.',3000);return}
+ if(e.key==='Escape'){held.clear();if(mOpen()){if(!locked)closeM()}else if(pcOpen())closePC();else if(osOpen())closeOS();else escGame();return}
+ if(free&&!mOpen()&&!pcOpen()&&!osOpen()&&(e.code==='Enter'||e.code==='Space')&&!e.repeat){e.preventDefault();escGame();return}
+ if(mOpen()&&!mMouse&&!locked&&(e.code==='KeyE'||e.code==='Space')&&!e.repeat){e.preventDefault();closeM();return}
+ if(mOpen()||pcOpen()||osOpen()||/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(MOVE_KEYS.has(e.code)){held.add(e.code);e.preventDefault();grabMouse()}
+ else if(e.code==='KeyX'&&room.seated&&room.seated())room.stand();
+ else if(e.code==='KeyE'&&!e.repeat)interact();
+ else if(/^Digit[1-5]$/.test(e.code)){const b=$('#inv').querySelectorAll('button')[+e.code.slice(5)-1];if(b)b.click()}});
+addEventListener('keyup',e=>held.delete(e.code));
+addEventListener('blur',()=>held.clear());
+function fail(h,p){const d=document.createElement('div');d.className='card';d.id='fail';d.style.cssText='position:fixed;left:10%;right:10%;top:30%;width:auto;z-index:20';d.innerHTML=`<h3>${h}</h3><p>${p}</p>`;document.body.appendChild(d)}
+function buildScene(){
+const canvas=$('#c'),R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x040405);sc.fog=new THREE.FogExp2(0x050607,.075);
+const cam=new THREE.PerspectiveCamera(62,1,.1,40);cam.position.set(S.pos[0],1.6,S.pos[1]);cam.rotation.order='YXZ';
+const meshes=[],byId={},leds=[];
+const T=(w,h,fn)=>{const k=document.createElement('canvas');k.width=w;k.height=h;fn(k.getContext('2d'),w,h);const t=new THREE.CanvasTexture(k);t.anisotropy=4;return t};
+const speck=(g,w,h,n,a)=>{for(let i=0;i<n;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*a})`;g.fillRect(Math.random()*w,Math.random()*h,Math.random()*22+2,Math.random()*14+2)}};
+const wood=b=>T(256,256,(g,w,h)=>{g.fillStyle=b;g.fillRect(0,0,w,h);for(let i=0;i<80;i++){g.strokeStyle=`rgba(10,5,0,${Math.random()*.45})`;g.beginPath();const y=Math.random()*h;g.moveTo(0,y);g.bezierCurveTo(80,y+Math.random()*16-8,170,y+Math.random()*16-8,w,y);g.stroke()}});
+const M=(o={})=>new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:.05},o));
+const C=c=>M({color:c}),metal=c=>M({color:c,metalness:.6,roughness:.45});
+const dk=M({map:wood('#3a2818')}),brass=metal(0x9a8250),steel=metal(0x4a5058),black=C(0x151618),paper=C(0xcfc8b4);
+const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),P=(w,h)=>new THREE.PlaneGeometry(w,h),CY=(a,b,h,n=14)=>new THREE.CylinderGeometry(a,b,h,n);
+function add(parent,geo,mat,x,y,z,id){if(id)mat=mat.clone();const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);parent.add(o);o.castShadow=o.receiveShadow=true;if(id){o.userData.id=id;(byId[id]=byId[id]||[]).push(o)}meshes.push(o);return o}
+const label=(w,h,tw,th,fn,glow)=>{const t=T(tw,th,fn);return{geo:P(w,h),mat:glow?M({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.75}):M({map:t})}};
+const sign=(parent,w,h,tw,th,fn,x,y,z,id,glow)=>{const l=label(w,h,tw,th,fn,glow);return add(parent,l.geo,l.mat,x,y,z,id)};
+const txt=(bg,fg,font,rows,lh)=>(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=font;rows.forEach((r,i)=>g.fillText(r,12,lh*(i+1)))};
+// shell
+const wallT=T(256,256,(g,w,h)=>{g.fillStyle='#34363a';g.fillRect(0,0,w,h);speck(g,w,h,420,.16)}),floorT=wood('#241a12');floorT.wrapS=floorT.wrapT=THREE.RepeatWrapping;floorT.repeat.set(4,4);
+const side=m=>{m.side=THREE.BackSide;return m};const wm=side(M({map:wallT}));
+const shell=new THREE.Mesh(B(8,4,8),[wm,wm,side(C(0x111214)),side(M({map:floorT})),wm,wm]);shell.position.y=2;shell.receiveShadow=true;sc.add(shell);
+// one group per direction; inside each, x runs to the right and -z is toward the wall
+const walls=[0,1,2,3].map(i=>{const g=new THREE.Group();g.rotation.y=-i*Math.PI/2;sc.add(g);return g});
+const [N,E,So,W]=walls;walls.forEach(g=>add(g,B(8,.14,.04),black,0,.07,-3.97));
+/* NORTH: desk and workstation */
+add(N,B(3.4,.08,1.2),dk,0,.86,-3);[[-1.6,-2.5],[1.6,-2.5],[-1.6,-3.5],[1.6,-3.5]].forEach(p=>add(N,B(.08,.82,.08),steel,p[0],.41,p[1]));add(N,B(.7,.6,1),dk,1.25,.52,-3);const drawerM=add(N,B(.56,.2,.03),metal(0x6a5a3a),1.25,.68,-2.485,'diary');add(drawerM,B(.16,.03,.03),brass,0,0,.03,'diary');
+const monitor=(x,y,w,h,id,z)=>{add(N,B(w+.1,h+.1,.1),black,x,y,z,id);add(N,B(.12,y-h/2-.9,.08),black,x,(y-h/2+.9)/2,z-.02);add(N,B(.4,.03,.25),black,x,.915,z)};
+monitor(0,1.46,1.05,.66,'pc',-3.3);
+const scr=document.createElement('canvas');scr.width=384;scr.height=240;const sx=scr.getContext('2d'),stex=new THREE.CanvasTexture(scr);
+function drawScreen(){if(!powered()){sx.fillStyle='#020303';sx.fillRect(0,0,384,240);stex.needsUpdate=true;return}sx.fillStyle='#04140b';sx.fillRect(0,0,384,240);sx.fillStyle='#79d494';sx.font='20px monospace';
+ (S.era===2006?['ARCHIVE 2006','','archive intern','> _']:S.done.restore?['CASE 07','record verified','','> _']:S.f.login?['analyst@aman-ws07','~$ _','',mounted()?'evidence: mounted':'evidence: none']:['AMAN WS-07','','session locked','password: _']).forEach((t,i)=>sx.fillText(t,22,50+i*34));stex.needsUpdate=true}
+add(N,P(1.05,.66),M({map:stex,emissiveMap:stex,emissive:0xffffff,emissiveIntensity:.85}),0,1.46,-3.24,'pc');
+monitor(1.14,1.34,.7,.46,'mon2',-3.25);sign(N,.7,.46,256,168,txt('#160c0a','#e07a5c','18px monospace',['! LOCKDOWN 03:17','','! audit.log  0 B','! case07 missing','','badge: no exit'],24),1.14,1.34,-3.19,'mon2',true);
+add(N,B(.74,.035,.24),black,0,.92,-2.72,'pc');
+sign(N,.2,.2,128,128,txt('#c9b45c','#2a2410','22px serif',['login:','greets me','+ door'],34),-.43,1.19,-3.22,'sticky');
+const clip=add(N,B(.36,.48,.025),C(0x4b3722),-.8,1.14,-2.8,'report');clip.rotation.x=-.4;
+const sheet=sign(clip,.31,.41,160,210,txt('#d9d2bd','#222','15px monospace',['INCIDENT 07','----------','02:14 .....','......','03:17 .....','......','NOT LOCATED'],26),0,-.01,.016,'report');
+sign(clip,.1,.03,64,20,(g)=>{g.fillStyle='#999';g.fillRect(0,0,64,20)},0,.22,.02,'report');
+const hn=sign(N,.3,.24,160,128,txt('#d8cfa8','#1d2a55','italic 19px cursive',["Don't read",'the whole','log...   -Y.'],34),.6,1.03,-2.62,'note');hn.rotation.x=-.5;
+add(N,CY(.12,.15,.05),black,-1.4,.925,-3.15,'lamp');add(N,CY(.015,.015,.55,6),brass,-1.4,1.2,-3.15,'lamp');
+add(N,new THREE.ConeGeometry(.2,.18,16,1,true),M({color:0x23382c,side:THREE.DoubleSide}),-1.4,1.5,-3.15,'lamp');
+[[.9,-2.55,.3],[1.02,-2.62,-.4],[1.12,-2.5,.8]].forEach(p=>{add(N,B(.05,.03,.15),steel,p[0],.92,p[1],'sticks').rotation.y=p[2]});
+const chair=new THREE.Group();chair.position.set(1.95,0,-2.35);chair.rotation.y=-.6;N.add(chair);
+add(chair,B(.55,.09,.55),black,0,.52,0,'chair');add(chair,B(.55,.65,.08),black,0,.93,.26,'chair');add(chair,CY(.04,.04,.48,8),steel,0,.25,0,'chair');add(chair,CY(.32,.32,.04,5),steel,0,.03,0,'chair');
+sign(N,1.5,.5,384,128,txt('#17191c','#a8905a','34px serif',['A M A N','security research'],52),0,2.75,-3.96);
+/* EAST: bookshelf and storage cabinet */
+add(E,B(2.5,2.8,.08),dk,-.8,1.4,-3.94,'books');[-2.07,.47].forEach(x=>add(E,B(.08,2.8,.5),dk,x,1.4,-3.72,'books'));
+const cols=[0x4a2a22,0x29382e,0x2a3348,0x4a3d22,0x33283a,0x252628,0x4a4438];
+[.25,.95,1.65,2.35].forEach((y,r)=>{add(E,B(2.5,.06,.5),dk,-.8,y,-3.72,'books');let x=-1.98,k=0;while(x<.3){const w=.09+(k*37%7)*.014,h=.4+(k*53%5)*.035,special=r===2&&k===5?'bkf':r===1&&k===11?'bkc':null;
+  add(E,B(w,special?.56:h,.34),C(special==='bkf'?0x8a6f3c:special==='bkc'?0x3f6a70:cols[(k+r*3)%cols.length]),x+w/2,y+.03+(special?.28:h/2),special?-3.56:-3.68,special||'books');x+=w+.008;k++}});
+const stor=new THREE.Group();stor.position.set(1.6,0,-3.65);E.add(stor);
+add(stor,B(1.2,2.1,.04),steel,0,1.05,-.24);[-.58,.58].forEach(x=>add(stor,B(.04,2.1,.5),steel,x,1.05,0,'stor'));[0.02,1.08,2.08].forEach(y=>add(stor,B(1.2,.04,.5),steel,0,y,0,'stor'));
+const door1=new THREE.Group();door1.position.set(-.6,1.05,.27);stor.add(door1);
+add(door1,B(1.2,2.1,.04),metal(0x565d66),.6,0,0,'stor');add(door1,B(.04,.3,.06),brass,1.02,0,.05,'stor');
+const reader=add(door1,B(.14,.2,.05),black,.82,.28,.04,'stor');const rl=add(reader,B(.04,.04,.02),M({color:0x400,emissive:0xcc2211,emissiveIntensity:1}),0,.05,.035,'stor');
+sign(door1,.5,.14,200,56,txt('#cfc8b4','#222','22px monospace',['EVIDENCE'],36),.6,.65,.025,'stor');
+const safe=new THREE.Group();safe.position.set(-3.3,0,-3.6);E.add(safe);add(safe,B(.8,.9,.7),steel,0,.45,0,'safe');const sd=new THREE.Group();sd.position.set(-.35,.45,.37);safe.add(sd);add(sd,B(.7,.8,.04),metal(0x2a2f36),.35,0,0,'safe');add(sd,CY(.07,.07,.04),brass,.35,0,.03,'safe').rotation.x=Math.PI/2;
+/* SOUTH: filing cabinet, server rack, evidence boxes */
+add(So,B(.9,1.55,.7),metal(0x4c5148),-1.15,.78,-3.62,'cab');const drawers=[1.27,.9,.53,.18].map(y=>{const d=add(So,B(.82,.33,.04),metal(0x5a6054),-1.15,y,-3.25,'cab');add(d,B(.24,.04,.04),brass,0,-.03,.035,'cab');return d});
+sign(drawers[0],.34,.09,150,40,txt('#cfc8b4','#222','17px monospace',['HH MM ?'],26),0,.09,.025,'cab');
+add(So,B(1.15,2.6,.7),black,.75,1.3,-3.62,'rack');
+for(let i=0;i<9;i++){add(So,B(1,.2,.03),steel,.75,.28+i*.26,-3.26,'rack');for(let j=0;j<3;j++){const l=new THREE.Mesh(B(.035,.035,.02),new THREE.MeshBasicMaterial({color:0x103018}));l.position.set(.38+j*.07,.28+i*.26,-3.235);So.add(l);leds.push([l,i===6&&j===2])}}
+sign(So,.4,.1,160,40,txt('#cfc8b4','#222','20px monospace',['aman-ws07'],27),.98,1.06,-3.235,'rack');
+[[1.95,.25,-3.4,.1],[2.05,.72,-3.45,-.15],[-2.3,.25,-3.3,.35]].forEach(p=>{const b=add(So,B(.7,.44,.5),C(0x6a5538),p[0],p[1],p[2],'boxes');b.rotation.y=p[3];sign(b,.3,.14,120,56,txt('#cfc8b4','#222','18px monospace',['EVIDENCE','2013'],24),0,0,.255,'boxes')});
+/* WEST: whiteboard, door, access card, photo, staff list, clock */
+add(W,B(2.3,1.45,.05),steel,-1,1.78,-3.96,'board');
+sign(W,2.18,1.33,640,390,(g,w,h)=>{g.fillStyle='#c9ccc8';g.fillRect(0,0,w,h);speck(g,w,h,60,.04);g.strokeStyle=g.fillStyle='#23364f';g.lineWidth=3;g.font='24px monospace';
+ const box=(x,y,t,bw)=>{g.strokeRect(x,y,bw,40);g.fillText(t,x+8,y+28)};box(30,30,'internet',130);box(230,30,'firewall',130);box(440,30,'10.20.0.0/24',190);box(440,110,'.7 ws07',150);box(440,170,'.12 YM',150);box(440,230,'.31 OB',150);
+ g.beginPath();[[160,50,230,50],[360,50,440,50],[515,70,515,110],[515,150,515,170],[515,210,515,230]].forEach(([a,b,c,d])=>{g.moveTo(a,b);g.lineTo(c,d)});g.stroke();
+ g.fillStyle=g.strokeStyle='#8b2f24';g.fillText('22 open outside?? FIX',30,130);g.fillText('who made the account?',30,355);g.fillStyle=g.strokeStyle='#111';g.font='34px monospace';g.fillText('AFTER:',30,245);
+ g.lineWidth=7;g.beginPath();for(let i=0;i<4;i++){g.moveTo(175+i*22,210);g.lineTo(171+i*22,262)}g.moveTo(155,252);g.lineTo(258,218);for(let i=0;i<3;i++){g.moveTo(295+i*22,210);g.lineTo(291+i*22,262)}g.stroke()},-1,1.78,-3.92,'board');
+add(W,B(1.15,2.5,.08),M({map:wood('#2c1d12')}),1.45,1.25,-3.95,'door');add(W,CY(.05,.05,.08),brass,1.05,1.15,-3.88,'door').rotation.x=Math.PI/2;
+sign(W,.5,.17,180,60,txt('#8f7a48','#17120a','bold 32px serif',['LAB 214'],42),1.45,1.95,-3.9,'door');sign(W,1,2.4,8,8,(g,w,h)=>{g.fillStyle='#aec4d8';g.fillRect(0,0,w,h)},1.45,1.2,-3.985,'door',true).userData.keep=1;
+add(W,CY(.025,.025,.08,8),brass,.55,1.55,-3.93,'card').rotation.x=Math.PI/2;
+const badge=new THREE.Group();W.add(badge);add(badge,B(.02,.3,.01),C(0x31506b),.55,1.38,-3.89,'card');sign(badge,.19,.25,96,128,txt('#c8ccd0','#1c2c40','bold 18px sans-serif',['AMAN','ACCESS','▮▮▮▮'],32),.55,1.12,-3.88,'card');
+add(W,B(.52,.42,.04),dk,2.5,1.65,-3.95,'photo');sign(W,.45,.35,180,140,(g,w,h)=>{g.fillStyle='#6d6a60';g.fillRect(0,0,w,h);g.fillStyle='#34332f';g.fillRect(20,100,140,16);g.beginPath();g.ellipse(92,86,52,24,0,0,7);g.fill();g.beginPath();g.arc(48,70,20,0,7);g.fill();[[34,58,36,36,48,53],[50,52,62,36,63,59]].forEach(t=>{g.beginPath();g.moveTo(t[0],t[1]);g.lineTo(t[2],t[3]);g.lineTo(t[4],t[5]);g.fill()})},2.5,1.65,-3.92,'photo');
+sign(W,.55,.65,220,260,txt('#d9d2bd','#222','19px monospace',['STAFF LIST','---------','y.mansour','k.reyes','o.brandt','svc_backup'],36),-2.55,1.65,-3.95,'roster');
+add(W,CY(.28,.28,.07,24),dk,.35,2.85,-3.95,'clock').rotation.x=Math.PI/2;
+sign(W,.4,.4,200,200,(g)=>{g.fillStyle='#1e1e20';g.fillRect(0,0,200,200);g.fillStyle='#d6ceb8';g.beginPath();g.arc(100,100,96,0,7);g.fill();g.fillStyle='#222';g.font='22px serif';g.textAlign='center';for(let i=1;i<=12;i++){const a=i*Math.PI/6;g.fillText(i,100+Math.sin(a)*76,108-Math.cos(a)*76)}
+ const hand=(deg,L,wd)=>{g.lineWidth=wd;g.strokeStyle='#111';g.beginPath();g.moveTo(100,100);g.lineTo(100+Math.sin(deg*Math.PI/180)*L,100-Math.cos(deg*Math.PI/180)*L);g.stroke()};hand(91,44,8);hand(12,68,5)},.35,2.85,-3.9,'clock');
+/* 2006: AMAN's records hall (own room, shown only in 2006) */
+const hallG=new THREE.Group();hallG.visible=false;sc.add(hallG);
+const veins=(g,x,y,w,h,n,c)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.strokeStyle=c;for(let i=0;i<n;i++){let px=x+Math.random()*w,py=y+Math.random()*h;g.lineWidth=Math.random()*1.6+.3;g.beginPath();g.moveTo(px,py);for(let k=0;k<6;k++){px+=Math.random()*60-22;py+=Math.random()*44-18;g.lineTo(px,py)}g.stroke()}g.restore()};
+const hfl=T(1024,1024,g=>{for(let i=0;i<4;i++){const x=(i%2)*512,y=(i>>1)*512,dark=((i%2)+(i>>1))%2;g.fillStyle=dark?'#2c302b':'#8a8575';g.fillRect(x,y,512,512);veins(g,x,y,512,512,38,dark?'rgba(190,200,180,.16)':'rgba(50,45,35,.22)');g.strokeStyle='#17150f';g.lineWidth=5;g.strokeRect(x,y,512,512)}});hfl.wrapS=hfl.wrapT=THREE.RepeatWrapping;hfl.repeat.set(5,5);hfl.anisotropy=8;
+const hwl=T(1024,1024,(g,w,h)=>{g.fillStyle='#46503f';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=64){g.fillStyle='rgba(210,190,130,.07)';g.fillRect(x,0,22,660)}speck(g,w,660,900,.05);
+ g.fillStyle='#3a2414';g.fillRect(0,660,w,364);for(let i=0;i<260;i++){g.strokeStyle=`rgba(12,6,0,${Math.random()*.4})`;g.lineWidth=Math.random()*2+.5;const y=660+Math.random()*364;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(340,y+Math.random()*20-10,680,y+Math.random()*20-10,w,y);g.stroke()}
+ for(let x=20;x<w;x+=256){g.lineWidth=8;g.strokeStyle='#1d1008';g.strokeRect(x,710,216,260);g.lineWidth=3;g.strokeStyle='#7a5430';g.strokeRect(x+12,722,192,236)}g.fillStyle='#b99650';g.fillRect(0,646,w,14);g.fillStyle='#6d5528';g.fillRect(0,660,w,6)});hwl.wrapS=hwl.wrapT=THREE.RepeatWrapping;hwl.repeat.set(3,1);hwl.anisotropy=8;
+const hwm=side(M({map:hwl})),hshell=new THREE.Mesh(B(14,5,14),[hwm,hwm,side(C(0x120e0a)),side(M({map:hfl})),hwm,hwm]);hshell.position.y=2.5;hallG.add(hshell);
+const bge=C(0xcfc6a8);
+[[-3.2,-1],[3.2,-1],[-3.2,3.5],[3.2,3.5]].forEach(([x,z])=>add(hallG,CY(.3,.34,5,24),metal(0x8a8070),x,2.5,z));
+add(hallG,B(2.6,.08,1.1),dk,0,.78,-5.2);[[-1.25,-4.75],[1.25,-4.75],[-1.25,-5.65],[1.25,-5.65]].forEach(p=>add(hallG,B(.08,.78,.08),steel,p[0],.39,p[1]));add(hallG,B(2.6,.7,.04),dk,0,.4,-5.7);
+add(hallG,B(1,.82,.75),bge,0,1.28,-5.32,'pc');add(hallG,P(.74,.56),M({map:stex,emissiveMap:stex,emissive:0xffffff,emissiveIntensity:.85}),0,1.3,-4.94,'pc');add(hallG,B(.28,.74,.55),bge,1,1.17,-5.2,'pc');
+add(hallG,B(.58,.09,.58),black,0,.52,-4.05,'hchair');add(hallG,B(.56,.62,.08),black,0,.92,-3.78,'hchair');
+const hck=T(256,256,g=>{g.fillStyle='#d9ccaa';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.lineWidth=6;g.strokeStyle='#3a2a14';g.stroke();g.fillStyle='#222';g.font='26px serif';g.textAlign='center';for(let i=1;i<=12;i++){const a=i*Math.PI/6;g.fillText(i,128+Math.sin(a)*98,138-Math.cos(a)*98)}g.strokeStyle='#111';g.lineCap='round';[[200,58,10],[205,92,6]].forEach(([d,L,w])=>{g.lineWidth=w;g.beginPath();g.moveTo(128,128);g.lineTo(128+Math.sin(d*Math.PI/180)*L,128-Math.cos(d*Math.PI/180)*L);g.stroke()})});
+add(hallG,new THREE.CircleGeometry(.6,48),M({map:hck,roughness:.4}),0,3.4,6.9,'clock').rotation.y=Math.PI;
+/* display holders: existing wood, brass and steel materials, plus clear glass */
+const glass=new THREE.MeshStandardMaterial({color:0xbfd8e0,transparent:true,opacity:.16,roughness:.08,metalness:.1,depthWrite:false});
+const holder=(x,z,id,rows)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=x>0?-Math.PI/2:Math.PI/2;hallG.add(g);
+ add(g,B(.8,.9,.7),dk,0,.45,0,id);add(g,B(.86,.05,.76),brass,0,.925,0,id);
+ sign(g,.62,.2,310,100,txt('#cfc8b4','#222','24px monospace',rows,34),0,.66,.356,id);
+ const lid=new THREE.Group();lid.position.set(0,.95,-.33);g.add(lid);add(lid,B(.76,.5,.66),glass,0,.25,.33,id).castShadow=false;
+ [-.37,.37].forEach(px=>[.02,.64].forEach(pz=>add(lid,B(.025,.5,.025),brass,px,.25,pz,id)));add(lid,B(.78,.025,.68),brass,0,.51,.33,id);return{g,lid}};
+const h1=holder(4.9,-3.6,'x_cpu',['DUAL-CORE CHIP','January 2006']).g;add(h1,B(.22,.025,.22),C(0x1f4a30),0,.99,0,'x_cpu');add(h1,B(.12,.025,.12),steel,0,1.015,0,'x_cpu');
+const h2=holder(4.9,1.6,'x_bd',['BLU-RAY DISC','CES, January 2006']).g;add(h2,CY(.17,.17,.01,32),metal(0x7088b8),0,1.14,0,'x_bd').rotation.x=1.15;add(h2,B(.08,.16,.08),black,0,1.03,-.02,'x_bd');
+const h3=holder(4.9,4,'x_hd',['HD DVD PLAYER','March 2006, Japan']).g;add(h3,B(.5,.11,.34),black,0,1.01,0,'x_hd');add(h3,B(.2,.012,.012),steel,-.08,1.025,.176,'x_hd');
+const h4=holder(-4.9,-2.5,'x_msg',['SHORT MESSAGES','March 2006']).g;add(h4,B(.17,.3,.05),steel,0,1.1,0,'x_msg');sign(h4,.13,.13,96,96,txt('#9fb89a','#14210f','16px monospace',['> hello','140 max'],30),0,1.16,.028,'x_msg');
+const sc06=holder(5.2,-1,'safe',['SAFE CASE','Lab 214 · locked']);const hsd=sc06.lid;add(sc06.g,B(.3,.04,.22),C(0x8a6f3c),0,.97,0,'safe');add(sc06.g,CY(.045,.045,.03),brass,0,.86,.37,'safe').rotation.x=Math.PI/2;
+add(hallG,B(.12,2.6,1.3),dk,-6.9,1.3,2);const pas=sign(hallG,1.1,2.4,8,8,(g,w,h)=>{g.fillStyle='#aec4d8';g.fillRect(0,0,w,h)},-6.82,1.2,2,'door',true);pas.rotation.y=Math.PI/2;pas.userData.keep=1;
+const hlt=new THREE.PointLight(0xffd9a0,1.1,18,1.3);hlt.position.set(0,4.2,0);hallG.add(hlt);const hlt2=new THREE.PointLight(0xffd9a0,.7,12,1.4);hlt2.position.set(0,2.5,-4.5);hallG.add(hlt2);
+/* power controls: built from the existing materials */
+add(N,B(.28,.56,.5),black,-1.12,.28,-2.84,'tower');add(N,B(.24,.04,.012),steel,-1.12,.47,-2.584,'tower');add(N,B(.24,.012,.012),steel,-1.12,.39,-2.584,'tower');
+const led14=add(N,CY(.032,.032,.02),M({color:0x331a08,emissive:0x7a3a08}),-1.12,.31,-2.58,'tower');led14.rotation.x=Math.PI/2;
+/* box contents, shown once a seal is broken */
+const media=new THREE.Group();media.position.set(-2.3,.48,-3.3);media.rotation.y=.35;So.add(media);
+[[-.18,0],[0,.05],[.17,-.03]].forEach(([x,z],i)=>add(media,CY(.085,.085,.008,28),metal([0xb8c0c8,0xc8b878,0x9aa8b8][i]),x,.004+i*.002,z,'boxes'));add(media,B(.1,.012,.1),black,.2,.01,.14,'boxes');
+/* hall detail: column bases and capitals, ceiling beams, runner, ropes, picture lights */
+const stone=M({color:0xb8ad92,roughness:.45}),gilt=metal(0xb99650);
+[[-3.2,-1],[3.2,-1],[-3.2,3.5],[3.2,3.5]].forEach(([x,z])=>{add(hallG,B(.82,.16,.82),stone,x,.08,z);add(hallG,CY(.38,.42,.14,24),gilt,x,.23,z);add(hallG,CY(.42,.31,.2,24),gilt,x,4.76,z);add(hallG,B(.86,.14,.86),stone,x,4.93,z)});
+[-4.6,-1.6,1.4,4.4].forEach(z=>add(hallG,B(14,.22,.28),dk,0,4.89,z));
+const rug=T(256,1024,(g,w,h)=>{g.fillStyle='#4a1618';g.fillRect(0,0,w,h);speck(g,w,h,700,.12);g.strokeStyle='#b99650';g.lineWidth=7;g.strokeRect(16,16,w-32,h-32);g.lineWidth=2;g.strokeRect(32,32,w-64,h-64)});
+add(hallG,P(1.7,7),M({map:rug,roughness:1}),0,.006,.2).rotation.x=-Math.PI/2;
+[-4.2,4.2].forEach(x=>{[-3,1,3].forEach(z=>add(hallG,B(.05,.02,.9),M({color:0x332200,emissive:0xffdc9a,emissiveIntensity:.8}),x<0?-6.9:6.9,2.55,z))});
+sign(hallG,2.4,.6,768,192,txt('#1b1710','#c9a85c','54px serif',['AMAN  ARCHIVE','technology of 2006'],76),0,2.6,-6.96);
+/* vault door over the passage */
+const vm=M({color:0x777f88,metalness:.75,roughness:.32}),disc=(p,r,d,m,x,y,z)=>{const o=add(p,CY(r,r,d,48),m,x,y,z,'vault');o.rotation.z=Math.PI/2;return o};
+add(hallG,new THREE.TorusGeometry(1.36,.09,14,56),gilt,-6.72,1.35,2,'vault').rotation.y=Math.PI/2;
+const vdoor=new THREE.Group();vdoor.position.set(-6.66,0,.7);hallG.add(vdoor);
+disc(vdoor,1.3,.14,vm,0,1.35,1.3);disc(vdoor,1.02,.05,metal(0x4a5058),.09,1.35,1.3);disc(vdoor,.3,.07,gilt,.13,1.35,1.3);
+for(let i=0;i<12;i++){const t=i*Math.PI/6;disc(vdoor,.055,.05,gilt,.1,1.35+Math.sin(t)*1.16,1.3+Math.cos(t)*1.16)}
+[0,1,2].forEach(i=>add(vdoor,B(.05,1,.07),gilt,.19,1.35,1.3,'vault').rotation.x=i*Math.PI/3);
+add(vdoor,new THREE.TorusGeometry(.5,.035,10,40),gilt,.19,1.35,1.3,'vault').rotation.y=Math.PI/2;
+/* light and dust */
+const amb=new THREE.AmbientLight(0x4a5060,.62);sc.add(amb);
+const key=new THREE.SpotLight(0xcfd8e8,.75,14,1.2,.6,1.2);key.position.set(.6,3.8,.4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.002;key.target.position.set(0,0,-1.5);sc.add(key,key.target);
+const point=(c,i,d,x,y,z)=>{const l=new THREE.PointLight(c,i,d,1.6);l.position.set(x,y,z);sc.add(l);return l};
+const lamp=point(0xffb060,1.1,5,-1.4,1.45,-2.9);point(0x66d08a,.45,2.6,0,1.45,-2.75);point(0xffc080,.55,5.5,2.7,2.7,0);point(0x7090c0,.5,5.5,0,2.8,2.5);point(0xffc890,.6,5.5,-2.7,2.8,0);
+const warn=point(0xff2a1a,0,3,-1.2,2.5,3.2);
+const torch=new THREE.SpotLight(0xffe8c4,.8,14,.4,.7,1.4);torch.position.set(0,1.55,0);sc.add(torch,torch.target);
+const dust=new THREE.BufferGeometry(),pts=[];for(let i=0;i<260;i++)pts.push(Math.random()*7-3.5,Math.random()*3.5,Math.random()*7-3.5);dust.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+const motes=new THREE.Points(dust,new THREE.PointsMaterial({color:0x8d8a80,size:.012,transparent:true,opacity:.5}));sc.add(motes);
+/* sitting: the camera eases into the seat; S.pos is left alone so standing returns you there */
+let seat=false,seatK=0;const seatAt=()=>S.era===2006?[0,1.38,-4.05]:[0,1.38,-2.08];let seatPos=seatAt();
+const slide=(o,k,v)=>{for(let i=anim.length-1;i>=0;i--)if(anim[i][0]===o&&anim[i][1]===k)anim.splice(i,1);anim.push([o,k,v])};
+const chairTo=(x,z,r)=>{slide(chair.position,'x',x);slide(chair.position,'z',z);slide(chair.rotation,'y',r);setTimeout(()=>{R.shadowMap.needsUpdate=true},900)};
+room.seated=()=>seat;
+room.sit=()=>{seat=true;seatPos=seatAt();held.clear();yawT=Math.round(yawT/(Math.PI*2))*Math.PI*2;pitchT=-.12;if(S.era!==2006)chairTo(0,-1.95,0)};
+room.stand=()=>{if(!seat)return;seat=false;chairTo(1.95,-2.35,-.6)};
+/* state -> room */
+const anim=[];
+room.sync=function(instant){drawScreen();const e6=S.era===2006;hallG.visible=e6;shell.visible=!e6;walls.forEach(g=>g.visible=!e6);sc.fog.density=e6?.03:.075;safe.visible=e6;media.visible=!!S.f.boxOpen;led14.material.emissive.setHex(0x22cc55);wm.color.setHex(e6?0xe0c090:0xffffff);sc.fog.color.setHex(e6?0x14100a:0x050607);sc.background.setHex(e6?0x0c0905:0x040405);amb.color.setHex(e6?0x8a7050:0x4a5060);key.color.setHex(e6?0xffd9a0:0xcfd8e8);badge.visible=!S.f.card;sheet.visible=!S.f.report;
+ const set=(o,k,v)=>{if(instant)o[k]=v;else anim.push([o,k,v])};if(S.f.safeOpen)set(hsd.rotation,'x',-1.25);if(S.f.vault)set(vdoor.rotation,'y',1.7);if(S.f.safeOpen)set(sd.rotation,'y',-1.6);
+ if(S.f.stor){set(door1.rotation,'y',-1.7);rl.material.color.setHex(0x043010);rl.material.emissive.setHex(0x22cc55)}
+ if(S.f.custody)set(drawers[0].position,'z',-2.95);if(S.f.diary)set(drawerM.position,'z',-2.235);if(S.done.lift)(byId.door||[]).forEach(o=>{if(o.userData.keep)return;o.userData.y0=o.userData.y0??o.position.y;set(o.position,'y',S.f.back14&&!S.done.unmask?o.userData.y0:o.userData.y0-3)});R.shadowMap.needsUpdate=true;if(!instant)setTimeout(()=>R.shadowMap.needsUpdate=true,900);
+ // rebuild collision once doors/drawers have finished moving
+ setTimeout(()=>buildColliders(),instant?0:1200)};
+room.sync(true);
+/* input: the nearest surface wins, so nothing is clicked through */
+const rc=new THREE.Raycaster(),ptrPos=new THREE.Vector2();let hov=null,drag=null,narrow=false,pitchT=0;
+/* Mouse: the view follows every mouse movement, the cursor is hidden, and a centre dot aims.
+   The first click or key press also captures the pointer, so you can keep turning past the screen edge. */
+let noLock=!canvas.requestPointerLock,touchy=matchMedia('(pointer:coarse)').matches;
+const SENS=.0022,clampP=v=>Math.max(-1.1,Math.min(1.1,v));
+const isLocked=()=>document.pointerLockElement===canvas;
+// A failed capture is retried on the next click; browsers refuse it e.g. for ~1 s after Esc, or from a key press.
+let lockFails=0,lockFromClick=false;
+function lockPointer(fromClick){if(noLock||isLocked()||touchy)return;lockFromClick=!!fromClick;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(lockFailed)}catch(e){lockFailed()}}
+function lockFailed(e){if(e&&e.message)console.warn('Pointer lock refused:',e.message);if(!lockFromClick)return;lockFromClick=false;lockFails++;
+ if(lockFails===3)toast('This viewer is blocking mouse control. Open the .html file directly in Chrome or Firefox, or turn with the ← → keys.',7000)}
+const resume=()=>{if(noLock||isLocked())return;const bad=()=>toast('The browser needs a moment. Press Esc or click again.',2200);try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(bad)}catch(e){bad()}};
+grabMouse=()=>{if(!busy()&&!free)lockPointer()};
+escGame=()=>{if(noLock||touchy)return pause();if(free){if(performance.now()-lostAt<200)return;resume()}else{free=true;canvas.style.cursor='default';if(isLocked())document.exitPointerLock();hover(null)}};
+document.addEventListener('pointerlockerror',lockFailed);
+document.addEventListener('pointerlockchange',()=>{if(isLocked()){lockFails=0;free=false}else{lostAt=performance.now();if(!busy()&&!noLock&&!touchy)free=true}canvas.style.cursor=free?'default':'none';hover(null)});const visible=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+/* collision: every visible mesh that reaches below waist height becomes a 2D blocking rectangle */
+const PR=.3,cbox=new THREE.Box3();let solids=[];
+function buildColliders(){sc.updateMatrixWorld(true);solids=[];for(const m of meshes){if(!visible(m))continue;cbox.setFromObject(m);if(cbox.min.y>1.1||cbox.max.y<.02)continue;solids.push([cbox.min.x-PR,cbox.max.x+PR,cbox.min.z-PR,cbox.max.z+PR])}}
+const blocked=(x,z)=>{const hb=(S.era===2006?7:4)-PR-.05;if(Math.abs(x)>hb||Math.abs(z)>hb)return true;for(let i=0;i<solids.length;i++){const q=solids[i];if(x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])return true}return false};
+const hits=[];
+const pickNdc=(x,y)=>{ptrPos.set(x,y);rc.setFromCamera(ptrPos,cam);hits.length=0;rc.intersectObjects(meshes,false,hits);for(let i=0;i<hits.length;i++)if(visible(hits[i].object))return hits[i].object.userData.id||null;return null};
+const pick=e=>{const r=canvas.getBoundingClientRect();return pickNdc((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)};
+const busy=()=>mOpen()||pcOpen()||trav||osOpen();
+const glow=(i,on)=>{const l=byId[i];if(l)for(let k=0;k<l.length;k++){const o=l[k];if(!o.material.emissiveMap&&o!==rl&&o!==led14)o.material.emissive.setHex(on?0x2c2410:0)}};
+let promptKey='';
+hover=id=>{if(hov!==id){glow(hov,false);hov=id;glow(id,true)}
+ const lk=isLocked(),b=!!busy(),key=id+'|'+S.sel+'|'+touchy+noLock+lk+b+free;if(key===promptKey)return;promptKey=key;elXh.classList.toggle('hot',!!id);
+ $('#prompt').textContent=id?(S.sel&&!ITEMS[S.sel][2]?`Use ${ITEMS[S.sel][1].toLowerCase()} on: `:'Inspect: ')+NAMES[id]+(touchy?'':'   [click / E]'):(!touchy&&!noLock&&!lk&&!b?(free?'Mouse free · press Esc, Enter or click to resume':'Click to take control of the view'):'')};
+interact=()=>{if(busy()||free)return;const id=touchy?hov:pickNdc(0,0);if(id){use(id);hover(null)}};
+canvas.addEventListener('pointerdown',e=>{if(mOpen()&&!mMouse&&isLocked()){closeM();return}if(busy())return;if(free){if(e.pointerType==='mouse')resume();return}
+ if(e.pointerType==='mouse'){touchy=false;const wasLocked=isLocked();lockPointer(true);if((wasLocked||lockFails)&&e.button===0)interact();return}
+ touchy=true;drag={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT,moved:false};if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(busy())return;
+ if(e.pointerType==='mouse'){touchy=false;if(!isLocked())return;
+  // some browsers report one huge jump when the mouse is captured; ignore anything that large
+  const mx=e.movementX||0,my=e.movementY||0;if(Math.abs(mx)>250||Math.abs(my)>250)return;
+  yawT-=mx*SENS;pitchT=clampP(pitchT-my*SENS);yaw=yawT;pitch=pitchT;return}
+ if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)drag.moved=true;
+ if(drag&&drag.moved){yawT=drag.yaw+(e.clientX-drag.x)/innerWidth*Math.PI*1.3;pitchT=clampP(drag.pitch+(e.clientY-drag.y)/innerHeight*1.6);hover(null)}});
+canvas.addEventListener('pointerup',e=>{const d=drag;drag=null;if(e.pointerType==='mouse'||busy()||!d||d.moved)return;const id=pick(e);hover(id);if(id){use(id);hover(null)}});
+canvas.addEventListener('pointercancel',()=>drag=null);
+// while the mouse is captured, the wheel scrolls an open note
+canvas.addEventListener('wheel',e=>{const c=$('#m .card');if(mOpen()&&c)c.scrollTop+=e.deltaY},{passive:true});
+const resize=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;narrow=cam.aspect<1;cam.fov=narrow?76:62;cam.updateProjectionMatrix()};addEventListener('resize',resize);resize();
+const WALK=.035,TURN=.035; // metres and radians per 60 fps frame
+let xShown=false,yaw=yawT,pitch=0,last=0,phase=0,amp=0,dirty=false,lastSave=0,wasBusy=false;
+const ease=(r,dt)=>1-Math.pow(1-r,dt);
+function loop(t){requestAnimationFrame(loop);$('#stand').classList.toggle('on',seat&&!busy());const dt=Math.min((t-last)/16.7,4)||1;last=t;
+ let moving=false;const b=busy(),lk=isLocked();
+ if(lk&&(pcOpen()||osOpen()||(mOpen()&&mMouse)))document.exitPointerLock(); // free the mouse only where there is something to click or type
+ const showX=!b&&!touchy&&!free;if(showX!==xShown){xShown=showX;elXh.classList.toggle('on',showX)}
+ if(b!==wasBusy){wasBusy=b;hover(null)}
+ if(b||free)held.clear();else{
+  if(!touchy)hover(pickNdc(0,0));
+  const on=c=>held.has(c)?1:0;
+  const tr=on('ArrowLeft')-on('ArrowRight');if(tr)yawT+=tr*TURN*dt;  const f=(on('KeyW')||on('ArrowUp'))-(on('KeyS')||on('ArrowDown')),st=on('KeyD')-on('KeyA');
+  if(seat&&(f||st))room.stand();else if(f||st){const sp=WALK*dt/Math.hypot(f,st),sy=Math.sin(yaw),cy=Math.cos(yaw),dx=(-sy*f+cy*st)*sp,dz=(-cy*f-sy*st)*sp;
+   let x=S.pos[0],z=S.pos[1];const stuck=blocked(x,z);
+   if(stuck||!blocked(x+dx,z))x+=dx;if(stuck||!blocked(x,z+dz))z+=dz; // axis by axis, so you slide along furniture
+   if(x!==S.pos[0]||z!==S.pos[1]){S.pos[0]=x;S.pos[1]=z;moving=true;dirty=true}}}
+ yaw+=(yawT-yaw)*ease(.15,dt);pitch+=(pitchT-pitch)*ease(.15,dt);
+ amp+=((moving?1:0)-amp)*ease(.15,dt);if(moving)phase+=.17*dt;
+ seatK+=((seat?1:0)-seatK)*ease(.09,dt);const wy=1.6+Math.sin(phase)*.022*amp;
+ cam.position.set(S.pos[0]+(seatPos[0]-S.pos[0])*seatK,wy+(seatPos[1]-wy)*seatK,S.pos[1]+(seatPos[2]-S.pos[1])*seatK);
+ cam.rotation.y=yaw;cam.rotation.x=Math.max(-1.2,Math.min(1.1,-.07+pitch));
+ const cx=Math.cos(cam.rotation.x);torch.position.set(cam.position.x,cam.position.y-.05,cam.position.z);
+ torch.target.position.set(cam.position.x-Math.sin(cam.rotation.y)*cx*5,cam.position.y+Math.sin(cam.rotation.x)*5,cam.position.z-Math.cos(cam.rotation.y)*cx*5);
+ if(Math.abs(S.yaw-yawT)>.01){S.yaw=yawT;dirty=true}
+ if(dirty&&t-lastSave>1000){save();dirty=false;lastSave=t}
+ lamp.intensity=1.05+Math.sin(t*.013)*.05+(Math.random()<.012?-.4:0);
+ for(let i=0;i<leds.length;i++){const on=Math.sin(t*.002*(1+i%5)+i*7)>.1;leds[i][0].material.color.setHex(leds[i][1]?(on?0xff3020:0x300806):(on?0x50e078:0x103018))}
+ warn.intensity=.25+Math.max(0,Math.sin(t*.0035))*.45;motes.rotation.y=t*.00001;
+ for(let i=anim.length-1;i>=0;i--){const a=anim[i];a[0][a[1]]+=(a[2]-a[0][a[1]])*ease(.07,dt);if(Math.abs(a[2]-a[0][a[1]])<.002){a[0][a[1]]=a[2];anim.splice(i,1)}}
+ R.render(sc,cam)}
+requestAnimationFrame(loop);
+// used by the automated test to find where each object appears on screen
+window.__aman={scene:sc,camera:cam,meshes,pickAt:(x,y)=>pick({clientX:x,clientY:y})};
+}
+if(typeof THREE==='undefined')fail('Could not load the 3D engine','Three.js is fetched from cdnjs. Check your connection and reload the page.');
+else try{buildScene()}catch(err){console.error(err);fail('3D graphics unavailable','This browser could not start the 3D view. Try another browser or enable hardware acceleration.')}
+ui();title();
+</script></body></html>
